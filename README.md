@@ -15,3 +15,7 @@ Edit pages in `src/`, never in `dist/` (it is wiped on every build). `{{key}}` i
 - The legal name, address and support email must match what is entered in the Stripe account.
 - Set the Stripe statement descriptor to the `statementDescriptor` value (`ZMA CONSULTING`); the site tells customers that is what their statement will show. Stripe needs 5–22 characters, so plain "ZMA" is too short.
 - The site sets no cookies and loads nothing from third parties. If you add analytics or embeds later, update the Privacy Policy's cookies section, and add a consent banner if visitors from the EU or UK are expected.
+
+## Single-file version
+
+`node build-single.mjs` (after `node build.mjs`) writes `zma-single.html`: the whole site in one self-contained file, with fonts, images, CSS and JS inlined. All five pages are inside it, and the address hash picks the page: `#terms`, `#privacy`, `#refunds`, `#privacy-choices` (home is the default). Sections on the legal pages are prefixed with their page, e.g. `#terms-disputes`. It doesn't need the `.htaccess` security headers to work, but it also doesn't get them unless it is served next to one that allows inline styles and scripts.
