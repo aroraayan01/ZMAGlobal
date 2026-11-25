@@ -1,4 +1,4 @@
-# zma.app — static site. Generated from src/.htaccess by build.mjs.
+# zma.app
 
 Options -Indexes
 DirectoryIndex index.html

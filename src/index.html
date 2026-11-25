@@ -2,31 +2,27 @@
 <html lang="en">
 <head>
 {{> head}}
-<title>{{brandName}} — Your export department, without the hiring</title>
-<meta name="description" content="{{brandName}} is an export consultancy for growing businesses. Choose where to sell, get ready to ship and keep it going — without building an export team first.">
+<title>{{brandName}} | Export consultancy</title>
+<meta name="description" content="{{brandName}} helps small and growing businesses start exporting and sell into new markets. Written quotes, fixed fees, no jargon.">
 </head>
 <body>
 {{> header}}
 
 <main id="main">
-
-  <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="kicker">Export consultancy for growing businesses</p>
-        <h1>Your export department, <span class="hl">without the hiring.</span></h1>
-        <p class="lede">{{brandName}} helps businesses sell abroad: choosing where to go first, getting ready to ship, and keeping orders moving. You get an export team on your side, without building one yourself.</p>
+        <p class="kicker">Export consultancy</p>
+        <h1>Selling abroad? We'll help you do it properly.</h1>
+        <p class="lede">{{brandName}} works with small and growing businesses that want to start exporting, or export more. We help you choose where to sell, get your pricing and paperwork sorted, and we're still around once the orders start coming in.</p>
         <div class="hero-actions">
-          <a class="btn btn-dark" href="#check">Take the 2-minute readiness check</a>
-          <a class="btn btn-line" href="#plans">See how we work</a>
+          <a class="btn btn-dark" href="#check">Check how ready you are</a>
+          <a class="btn btn-line" href="#how">How we work</a>
         </div>
-        <p class="hero-note">No charge until you accept a written quote.</p>
       </div>
 
-      <figure class="hoist" aria-label="The letters Z, M and A as maritime signal flags, hoisted on a line">
-        <span class="hoist-cap">International Code of Signals</span>
-        <svg viewBox="0 0 300 470" aria-hidden="true">
+      <figure class="hoist">
+        <svg viewBox="0 0 300 470" role="img" aria-label="The letters Z, M and A as maritime signal flags, hoisted on a line">
           <line class="halyard" x1="60" y1="0" x2="60" y2="470"/>
           <g transform="translate(60 30)"><g class="flag">
             <polygon points="0,0 150,0 75,50" fill="#f2c12e"/>
@@ -60,240 +56,199 @@
             <circle cx="60" cy="330" r="3.5"/><circle cx="60" cy="430" r="3.5"/>
           </g>
         </svg>
+        <figcaption>In case you were wondering: that's our name in the signal flags ships use at sea.</figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- PROMISES -->
-  <section class="promises" aria-label="Our promises">
+  <section class="terms-strip" aria-label="How we charge">
     <div class="wrap">
-      <ul class="promise-row">
-        <li><strong>Quote first.</strong> A written scope and fee before any work starts.</li>
-        <li><strong>Change your mind?</strong> Full refund if you cancel before we begin.</li>
-        <li><strong>No surprise costs.</strong> We tell you about third-party fees before you incur them.</li>
-        <li><strong>Plain English.</strong> Advice you can act on, not jargon.</li>
+      <p>Every job starts with a written quote, and you don't pay anything until you've agreed to it. If you cancel before we start, you get a full refund. And if there are third-party costs along the way, like certification or registration fees, we'll tell you before you take them on.</p>
+    </div>
+  </section>
+
+  <section class="problem" id="why">
+    <div class="wrap narrow">
+      <h2>Exporting is mostly details.</h2>
+      <p>Not the glamorous kind, either. Before a first order goes out, somebody has to work out:</p>
+      <ul class="ticks">
+        <li>which country to start with</li>
+        <li>who actually buys this kind of product there</li>
+        <li>what it will cost by the time it lands</li>
+        <li>which documents and certificates it needs</li>
+        <li>how it gets there, and how you get paid</li>
+      </ul>
+      <p>Large companies have an export department for all this. Most smaller ones don't, which is where we come in.</p>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="wrap">
+      <h2>What we help with</h2>
+      <div class="svc-grid">
+        <article class="svc">
+          <h3>Picking a market</h3>
+          <p>We look at your product, pricing and capacity and help you decide where it makes sense to start, and where it doesn't.</p>
+        </article>
+        <article class="svc">
+          <h3>Getting ready to ship</h3>
+          <p>Export pricing, terms of sale, paperwork and product requirements. Much easier to sort out before the first order than after it.</p>
+        </article>
+        <article class="svc">
+          <h3>Finding buyers</h3>
+          <p>Working out who to approach in a new market and how to put your product in front of them.</p>
+        </article>
+        <article class="svc">
+          <h3>Ongoing support</h3>
+          <p>Once things are moving we're on hand for questions and problems, and for the next market when you're ready for it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="fit" id="who">
+    <div class="wrap narrow">
+      <h2>Is this for you?</h2>
+      <p>Probably, if any of these sound familiar:</p>
+      <ul class="ticks">
+        <li>You've had enquiries from abroad and aren't sure how to handle them.</li>
+        <li>You export now and then, but every order feels like starting from scratch.</li>
+        <li>Exports are going well and you'd like to add markets without hiring a whole team.</li>
       </ul>
     </div>
   </section>
 
-  <!-- PROBLEM -->
-  <section class="problem" id="why">
-    <div class="wrap problem-grid">
-      <div class="reveal">
-        <span class="label">The problem</span>
-        <h2>Selling abroad isn't one big job. It's fifty small ones that all have to be right.</h2>
-      </div>
-      <div class="reveal">
-        <ul class="tangle">
-          <li>Which country first?</li>
-          <li>Who actually buys this there?</li>
-          <li>What should it cost once it lands?</li>
-          <li>Which documents does it need?</li>
-          <li>Which rules apply to the product?</li>
-          <li>Who moves it, and how?</li>
-          <li>How do we get paid safely?</li>
-          <li>Who keeps all this going next month?</li>
-        </ul>
-        <p class="problem-out">Most growing businesses don't have an export team to answer these. <strong>That's the gap {{brandName}} fills.</strong></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHAT WE HELP WITH -->
-  <section class="services" id="services">
+  <section class="how" id="how">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="label">What we help with</span>
-        <h2>Four questions every exporter has to answer. We help you answer all of them.</h2>
-      </div>
-      <div class="svc-grid">
-        <article class="svc reveal">
-          <span class="svc-q">Q1</span>
-          <h3>Where should we sell first?</h3>
-          <p>Choosing markets that fit your product, your prices and your capacity, so the first move isn't a guess.</p>
-        </article>
-        <article class="svc reveal">
-          <span class="svc-q">Q2</span>
-          <h3>Are we ready to ship?</h3>
-          <p>Export pricing, paperwork, product requirements and terms of sale, checked before an order arrives, not after.</p>
-        </article>
-        <article class="svc reveal">
-          <span class="svc-q">Q3</span>
-          <h3>Who will buy it?</h3>
-          <p>Working out what kind of buyers and partners to approach, and how to put your offer in front of them.</p>
-        </article>
-        <article class="svc reveal">
-          <span class="svc-q">Q4</span>
-          <h3>How do we keep it going?</h3>
-          <p>Ongoing support as orders come in: a steady hand for questions, problems and the next market.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHO IT'S FOR -->
-  <section class="audience" id="who">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="label">Who it's for</span>
-        <h2>Built for businesses with a good product and no export team.</h2>
-      </div>
-      <div class="aud-grid">
-        <div class="aud reveal">
-          <h3>First-time exporters</h3>
-          <p>You've had interest from abroad, or you know you should be selling there. You want to do it properly the first time.</p>
-        </div>
-        <div class="aud reveal">
-          <h3>Occasional exporters</h3>
-          <p>You ship abroad now and then, but every order is a scramble. You want a repeatable way of doing it.</p>
-        </div>
-        <div class="aud reveal">
-          <h3>Growing exporters</h3>
-          <p>Export is working and you want more markets, without hiring a full department to manage them.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="voyage" id="how">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="label">How it works</span>
-        <h2>Four steps. You only pay from step two, and only if you say yes.</h2>
-      </div>
-      <ol class="legs">
-        <li class="leg reveal">
-          <span class="label">Step 01</span>
-          <h3>Talk</h3>
-          <p>Tell us what you sell and where you'd like to sell it.</p>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Get in touch</h3>
+          <p>Tell us what you sell and where you'd like to sell it. There's no charge for this part.</p>
         </li>
-        <li class="leg reveal">
-          <span class="label">Step 02</span>
-          <h3>Quote</h3>
-          <p>A written scope and fixed fee. Nothing is charged until you accept it.</p>
+        <li>
+          <h3>We send a quote</h3>
+          <p>It sets out what we'll do and what it costs. Nothing is charged until you accept it.</p>
         </li>
-        <li class="leg reveal">
-          <span class="label">Step 03</span>
-          <h3>Work</h3>
-          <p>We plan, prepare and get you moving, with clear next steps at every stage.</p>
+        <li>
+          <h3>We get to work</h3>
+          <p>You'll know what's happening and what comes next at each stage.</p>
         </li>
-        <li class="leg reveal">
-          <span class="label">Step 04</span>
-          <h3>Keep going</h3>
-          <p>Stop there, or keep us on as your export desk. Your choice.</p>
+        <li>
+          <h3>Stay on if you like</h3>
+          <p>Stop when the project's done, or keep us on monthly as your export desk.</p>
         </li>
       </ol>
     </div>
   </section>
 
-  <!-- PLANS -->
   <section class="plans" id="plans">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="label">Ways to work with us</span>
-        <h2>Three ways in. Every one is scoped and priced in writing before you pay.</h2>
+      <div class="plans-head">
+        <h2>Ways to work with us</h2>
+        <p>Everything is quoted in writing for your situation, so you won't find prices here. Pick whichever sounds closest and we'll shape it to fit.</p>
       </div>
       <div class="plan-grid">
-        <article class="plan reveal">
-          <div class="plan-top"><svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><polygon points="0,0 30,0 15,10" fill="#f2c12e"/><polygon points="30,0 30,20 15,10" fill="#1f4fb4"/><polygon points="0,20 30,20 15,10" fill="#cf3b2a"/><polygon points="0,0 0,20 15,10" fill="#0e1116"/></svg><span class="plan-tag">Start here if you're new to exporting</span></div>
+        <article class="plan">
+          <svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><polygon points="0,0 30,0 15,10" fill="#f2c12e"/><polygon points="30,0 30,20 15,10" fill="#1f4fb4"/><polygon points="0,20 30,20 15,10" fill="#cf3b2a"/><polygon points="0,0 0,20 15,10" fill="#0e1116"/></svg>
           <h3>Export Review</h3>
-          <p class="plan-sum">A clear answer to two questions: where should you sell first, and what has to be in place before you do.</p>
+          <p class="plan-for">Good if you're new to exporting.</p>
+          <p>A clear answer to two questions: where should you sell first, and what needs to be in place before you do?</p>
           <ul>
-            <li>Look at your product, prices and capacity</li>
-            <li>Shortlist of markets worth a closer look</li>
-            <li>Readiness gaps, in order of priority</li>
+            <li>A look at your product, prices and capacity</li>
+            <li>A shortlist of markets worth a closer look</li>
+            <li>The gaps to fix, most important first</li>
             <li>A written plan you can act on</li>
           </ul>
-          <p class="plan-price">One-off · fixed fee</p>
-          <a class="btn btn-line" href="#contact" data-plan="Export Review">Ask about the Review</a>
+          <p class="plan-price">One-off, fixed fee</p>
+          <a class="btn btn-line" href="#contact" data-plan="Export Review">Ask about this</a>
         </article>
-        <article class="plan plan-mid reveal">
-          <div class="plan-top"><svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><polygon points="3.6,0 26.4,0 15,7.6" fill="#1f4fb4"/><polygon points="3.6,20 26.4,20 15,12.4" fill="#1f4fb4"/><polygon points="0,2.4 0,17.6 11.4,10" fill="#1f4fb4"/><polygon points="30,2.4 30,17.6 18.6,10" fill="#1f4fb4"/></svg><span class="plan-tag">Start here if you know where you're going</span></div>
+        <article class="plan plan-mid">
+          <svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><polygon points="3.6,0 26.4,0 15,7.6" fill="#1f4fb4"/><polygon points="3.6,20 26.4,20 15,12.4" fill="#1f4fb4"/><polygon points="0,2.4 0,17.6 11.4,10" fill="#1f4fb4"/><polygon points="30,2.4 30,17.6 18.6,10" fill="#1f4fb4"/></svg>
           <h3>Launch</h3>
-          <p class="plan-sum">Hands-on help getting into a chosen market, from preparation through to your first orders.</p>
+          <p class="plan-for">Good if you already know where you want to sell.</p>
+          <p>Hands-on help getting into one market, from preparation through to your first orders.</p>
           <ul>
-            <li>Everything in the Review, for your chosen market</li>
+            <li>The Review, focused on your chosen market</li>
             <li>Export pricing and terms of sale</li>
-            <li>Documents and product requirements checklist</li>
-            <li>Support approaching buyers and partners</li>
+            <li>A documents and product requirements checklist</li>
+            <li>Help approaching buyers and partners</li>
           </ul>
-          <p class="plan-price">Project · fixed fee</p>
-          <a class="btn btn-dark" href="#contact" data-plan="Launch">Ask about Launch</a>
+          <p class="plan-price">Project, fixed fee</p>
+          <a class="btn btn-dark" href="#contact" data-plan="Launch">Ask about this</a>
         </article>
-        <article class="plan reveal">
-          <div class="plan-top"><svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#fff"/><polygon points="15,0 30,0 22,10 30,20 15,20" fill="#1f4fb4"/><polygon points="0.5,0.5 29,0.5 21.4,10 29,19.5 0.5,19.5" fill="none" stroke="#0e1116" stroke-width="1"/></svg><span class="plan-tag">Start here if you're already exporting</span></div>
+        <article class="plan">
+          <svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#fff"/><polygon points="15,0 30,0 22,10 30,20 15,20" fill="#1f4fb4"/><polygon points="0.5,0.5 29,0.5 21.4,10 29,19.5 0.5,19.5" fill="none" stroke="#0e1116" stroke-width="1"/></svg>
           <h3>Export Desk</h3>
-          <p class="plan-sum">Your part-time export department: ongoing support as orders come in and new markets open up.</p>
+          <p class="plan-for">Good if you're already exporting.</p>
+          <p>Think of it as a part-time export department: we're there as orders come in and new markets open up.</p>
           <ul>
-            <li>A team to call on for export questions</li>
-            <li>Help with each new order or problem</li>
-            <li>Regular review of what's working</li>
-            <li>Cancel any time, effective at period end</li>
+            <li>People to call with export questions</li>
+            <li>Help with new orders and problems as they come up</li>
+            <li>A regular look at what's working</li>
+            <li>Cancel any time, from the end of the month</li>
           </ul>
-          <p class="plan-price">Monthly · fixed fee</p>
-          <a class="btn btn-line" href="#contact" data-plan="Export Desk">Ask about the Desk</a>
+          <p class="plan-price">Monthly, fixed fee</p>
+          <a class="btn btn-line" href="#contact" data-plan="Export Desk">Ask about this</a>
         </article>
       </div>
-      <p class="plans-foot reveal">Fees are set in a written quote for your situation. Cancel before work starts and you get a full refund. See our <a href="refunds.html">Refund &amp; Cancellation Policy</a>.</p>
+      <p class="plans-foot">If you cancel before work starts, you get your money back. The details are in our <a href="refunds.html">refund and cancellation policy</a>.</p>
     </div>
   </section>
 
-  <!-- READINESS CHECK -->
-  <section class="check" id="check">
+  <section class="check-sec" id="check">
     <div class="wrap check-grid">
-      <div class="check-intro reveal">
-        <span class="label">Export Readiness Check</span>
-        <h2>How ready are you to export?</h2>
-        <p>Six quick questions. You'll get a readiness score, the gaps worth fixing first, and the way of working with us that fits.</p>
-        <p class="check-privacy">It runs entirely in your browser. Nothing is sent or stored unless you choose to email us your results.</p>
+      <div class="check-intro">
+        <h2>Not sure where you stand?</h2>
+        <p>Answer six questions and you'll get a rough idea of how ready you are, what to look at first, and which of the options above fits best.</p>
+        <p class="check-privacy">It all happens in your browser. Nothing is sent anywhere unless you decide to email us.</p>
       </div>
 
-      <form class="quiz reveal" id="readiness" novalidate>
+      <form class="quiz" id="readiness" novalidate>
         <fieldset>
-          <legend><span>01</span>Have you sold outside your home country before?</legend>
+          <legend>Have you sold outside your home country before?</legend>
           <label><input type="radio" name="q1" value="0"> Not yet</label>
           <label><input type="radio" name="q1" value="1"> Now and then</label>
           <label><input type="radio" name="q1" value="2"> Regularly</label>
         </fieldset>
         <fieldset>
-          <legend><span>02</span>Do you know which country you'd sell to first?</legend>
+          <legend>Do you know which country you'd sell to first?</legend>
           <label><input type="radio" name="q2" value="0"> Not yet</label>
           <label><input type="radio" name="q2" value="1"> We have a shortlist</label>
           <label><input type="radio" name="q2" value="2"> Yes, we've decided</label>
         </fieldset>
         <fieldset>
-          <legend><span>03</span>Have you worked out export prices, including shipping and duties?</legend>
+          <legend>Have you worked out export prices, including shipping and duties?</legend>
           <label><input type="radio" name="q3" value="0"> No</label>
           <label><input type="radio" name="q3" value="1"> Roughly</label>
           <label><input type="radio" name="q3" value="2"> Yes, in detail</label>
         </fieldset>
         <fieldset>
-          <legend><span>04</span>Do you know which documents and product rules apply abroad?</legend>
+          <legend>Do you know which documents and product rules apply abroad?</legend>
           <label><input type="radio" name="q4" value="0"> No idea yet</label>
           <label><input type="radio" name="q4" value="1"> Partly</label>
           <label><input type="radio" name="q4" value="2"> Yes</label>
         </fieldset>
         <fieldset>
-          <legend><span>05</span>Could you fulfil a larger order than you do today?</legend>
+          <legend>Could you fulfil a bigger order than you do today?</legend>
           <label><input type="radio" name="q5" value="0"> Not sure</label>
           <label><input type="radio" name="q5" value="1"> With some notice</label>
           <label><input type="radio" name="q5" value="2"> Yes</label>
         </fieldset>
         <fieldset>
-          <legend><span>06</span>Who would run exporting day to day?</legend>
+          <legend>Who would look after exporting day to day?</legend>
           <label><input type="radio" name="q6" value="0"> Nobody yet</label>
           <label><input type="radio" name="q6" value="1"> Someone, part-time</label>
-          <label><input type="radio" name="q6" value="2"> A dedicated person</label>
+          <label><input type="radio" name="q6" value="2"> Someone full-time</label>
         </fieldset>
         <p class="quiz-err" hidden>Please answer all six questions.</p>
-        <button class="btn btn-dark" type="submit">See my result</button>
+        <button class="btn btn-dark" type="submit">Show my result</button>
 
         <div class="result" id="readiness-result" hidden aria-live="polite">
           <div class="result-head">
-            <div class="score"><span id="score-num">0</span><small>/ 12</small></div>
+            <div class="score"><span id="score-num">0</span><small>out of 12</small></div>
             <div>
-              <span class="label" id="score-stage">Stage</span>
+              <p class="result-stage" id="score-stage">Stage</p>
               <h3 id="score-title">Result</h3>
             </div>
           </div>
@@ -301,7 +256,7 @@
           <p id="score-text"></p>
           <div id="score-gaps"></div>
           <div class="result-actions">
-            <a class="btn btn-signal" id="score-plan" href="#contact">Ask about this plan</a>
+            <a class="btn btn-dark" id="score-plan" href="#contact">Ask about this option</a>
             <button class="btn btn-line" type="button" id="score-reset">Start again</button>
           </div>
         </div>
@@ -309,56 +264,48 @@
     </div>
   </section>
 
-  <!-- FAQ -->
   <section class="faq" id="faq">
-    <div class="wrap faq-grid">
-      <div class="reveal">
-        <span class="label">Questions</span>
-        <h2>The honest answers.</h2>
-      </div>
-      <div class="faq-list reveal">
+    <div class="wrap narrow">
+      <h2>Common questions</h2>
+      <div class="faq-list">
         <details>
           <summary>How much does it cost?</summary>
-          <p>It depends on what you need, so every engagement gets a written quote with a fixed fee. You don't pay anything until you've accepted it.</p>
+          <p>It depends on what you need, so we quote each job in writing with a fixed fee. You don't pay anything until you've accepted the quote.</p>
         </details>
         <details>
-          <summary>Can you guarantee we'll win orders abroad?</summary>
-          <p>No, and you should be wary of anyone who does. Results depend on markets, buyers and authorities outside anyone's control. What we can promise is careful, practical work and advice you can act on.</p>
+          <summary>Can you guarantee we'll get orders?</summary>
+          <p>No. Whether a market works out depends on buyers, competitors and authorities that nobody controls, and we'd be wary of anyone who promises otherwise. What we can promise is careful work and advice you can actually use.</p>
         </details>
         <details>
-          <summary>Do you ship the goods or handle customs for us?</summary>
-          <p>We're consultants: we don't take ownership of goods or act as your freight forwarder or customs broker unless your quote says so. We help you prepare, and work alongside the specialists who do.</p>
+          <summary>Do you ship the goods or deal with customs for us?</summary>
+          <p>Not usually. We're consultants, so unless your quote says otherwise we don't take ownership of goods or act as your freight forwarder or customs broker. We help you prepare and work alongside the people who do.</p>
         </details>
         <details>
-          <summary>What if we change our mind?</summary>
-          <p>Cancel before work starts and you get a full refund. After that, you pay only for the work done. Monthly support can be cancelled any time, effective at the end of the period. The details are in our <a href="refunds.html">Refund &amp; Cancellation Policy</a>.</p>
+          <summary>What if we change our minds?</summary>
+          <p>If you cancel before we start, you get a full refund. After that you pay for the work done so far. Monthly support can be cancelled at any time and stops at the end of the month you've paid for. Our <a href="refunds.html">refund and cancellation policy</a> has the details.</p>
         </details>
         <details>
-          <summary>What do you do with our information?</summary>
-          <p>We use it to advise you and run your engagement, keep it confidential, and never sell it. This website uses no tracking or advertising cookies. See our <a href="privacy.html">Privacy Policy</a>.</p>
+          <summary>What happens to the information we give you?</summary>
+          <p>We use it to advise you and run the work, keep it confidential, and never sell it. This site doesn't use tracking or advertising cookies either. See our <a href="privacy.html">privacy policy</a>.</p>
         </details>
         <details>
-          <summary>Who is behind {{brandName}}?</summary>
+          <summary>Who's behind {{brandName}}?</summary>
           <p>{{brandName}} is a trading name of {{legalName}}, a limited liability company registered in {{country}}.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
   <section class="contact" id="contact">
     <div class="wrap contact-grid">
-      <div class="reveal">
-        <span class="label">Get started</span>
-        <h2>Let's talk.</h2>
-        <p class="contact-lede">Tell us what you sell and where you'd like to sell it. We'll come back with how we'd approach it, and a quote if it makes sense.</p>
-        <a class="contact-mail" href="mailto:{{email}}">{{email}}</a>
-        <dl class="facts">
-          <dt>Head office</dt><dd>{{registeredAddress}}</dd>
-        </dl>
+      <div>
+        <h2>Tell us what you're selling.</h2>
+        <p class="contact-lede">A few lines is plenty. We'll reply with how we'd approach it and, if it makes sense, a quote.</p>
+        <p class="contact-direct">Or email us directly at <a href="mailto:{{email}}">{{email}}</a></p>
+        <p class="contact-addr">{{legalName}}<br>{{registeredAddress}}</p>
       </div>
 
-      <form class="form enquiry reveal" id="enquiry" data-to="{{email}}" novalidate>
+      <form class="form enquiry" id="enquiry" data-to="{{email}}" novalidate>
         <div class="row">
           <label>Your name
             <input name="name" autocomplete="name" required>
@@ -371,11 +318,11 @@
           <input name="email" type="email" autocomplete="email" required>
         </label>
         <label>What do you sell?
-          <input name="product" placeholder="e.g. furniture, spices, machine parts">
+          <input name="product" placeholder="Furniture, spices, machine parts…">
         </label>
         <div class="row">
-          <label>Where would you like to sell?
-            <input name="markets" placeholder="Countries or regions, if you know">
+          <label>Where would you like to sell it?
+            <input name="markets" placeholder="If you know already">
           </label>
           <label>Interested in
             <select name="plan">
@@ -386,13 +333,13 @@
             </select>
           </label>
         </div>
-        <label>Anything else? <small>Optional</small>
+        <label>Anything else we should know? <small>Optional</small>
           <textarea name="message"></textarea>
         </label>
         <input type="hidden" name="readiness">
         <p class="err" hidden>Please add your name and a valid email address.</p>
-        <div><button class="btn btn-dark" type="submit">Prepare my enquiry email</button></div>
-        <p class="hint">This opens a pre-filled email to {{email}} in your email app. Nothing is sent until you press send.</p>
+        <div><button class="btn btn-dark" type="submit">Write the email</button></div>
+        <p class="hint">This opens an email to {{email}} in your mail app with your details filled in. Nothing is sent until you hit send.</p>
       </form>
     </div>
   </section>

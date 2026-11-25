@@ -77,12 +77,9 @@ const router = `
     pages.forEach(function (p) { p.hidden = p !== page; });
     document.title = page.getAttribute('data-title');
     page.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-    // Changing page jumps straight there. Within the same page the browser has already
-    // scrolled to the section itself; a link to the page as a whole goes back to its top.
     if (target && target !== page) { if (switching) target.scrollIntoView({ behavior: 'instant' }); }
     else window.scrollTo({ top: 0, behavior: switching ? 'instant' : 'auto' });
   }
-  // A link to the hash already in the address bar fires no hashchange, so route it by hand.
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); current = null; route(); }
