@@ -105,7 +105,7 @@
     var stages = [
       { max: 4, stage: 'Early days', title: 'There\'s some groundwork to do first.', plan: 'Export Review',
         text: 'Which is completely normal, and much better found out now than after the first order.' },
-      { max: 8, stage: 'Getting there', title: 'You\'ve got a decent start.', plan: 'Launch',
+      { max: 8, stage: 'Getting there', title: 'You\'ve got a decent start.', plan: 'Global Buyers',
         text: 'Some of the basics are in place. Sorting out the gaps below is usually what turns interest from abroad into actual orders.' },
       { max: 12, stage: 'In good shape', title: 'You look ready to grow.', plan: 'Export Desk',
         text: 'The basics are there. The next question is how to add markets without taking on a lot more work.' }
@@ -172,6 +172,24 @@
       quiz.reset();
       result.hidden = true;
       quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // buyer shortlist request: carries the details into the enquiry form
+  var buyerForm = document.getElementById('buyer-request');
+  if (buyerForm && enquiry) {
+    buyerForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = buyerForm.elements, err = buyerForm.querySelector('.err');
+      if (!f.product.value.trim()) { err.hidden = false; f.product.focus(); return; }
+      err.hidden = true;
+      var e = enquiry.elements;
+      e.product.value = f.product.value.trim() + (f.hs.value.trim() ? ' (HS ' + f.hs.value.trim() + ')' : '');
+      if (f.markets.value.trim()) e.markets.value = f.markets.value.trim();
+      choosePlan('Global Buyers');
+      if (!e.message.value.trim()) e.message.value = 'We would like a shortlist of buyers for this product.';
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { e.name.focus({ preventScroll: true }); }, 400);
     });
   }
 

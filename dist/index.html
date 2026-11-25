@@ -9,8 +9,8 @@
 <link rel="preload" href="assets/fonts/Schibsted-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 
-<title>ZMA | Export consultancy</title>
-<meta name="description" content="ZMA helps small and growing businesses start exporting and sell into new markets. Free landed cost calculator and Incoterms explorer.">
+<title>ZMA | Global buyers and export consultancy</title>
+<meta name="description" content="ZMA finds buyers for your products around the world and helps with the rest of exporting: markets, pricing, paperwork and support.">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -19,7 +19,7 @@
     <a class="brand" href="index.html" aria-label="ZMA home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9H32L8 31H32" fill="none" stroke="currentColor" stroke-width="5"/><rect x="2.5" y="3.5" width="11" height="11" fill="currentColor"/><circle cx="32" cy="31" r="6" fill="#ffd23f" stroke="currentColor" stroke-width="2.5"/></svg>
 <span class="word">ZMA</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="index.html#services">Services</a>
+      <a href="index.html#buyers">Global buyers</a>
       <a href="index.html#tools">Free tools</a>
       <a href="index.html#plans">Plans</a>
       <a href="index.html#faq">FAQ</a>
@@ -33,12 +33,12 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="kicker">Export consultancy</p>
+        <p class="kicker">Global buyers and export consultancy</p>
         <h1>Take your products further.</h1>
-        <p class="lede">ZMA helps small and growing businesses start exporting and sell into new markets. We help you pick where to go, price it right, get the paperwork in order, and keep things moving after the first order.</p>
+        <p class="lede">ZMA finds buyers for your products around the world, and helps with everything around it: choosing markets, pricing, paperwork, and keeping things moving after the first order.</p>
         <div class="hero-actions">
-          <a class="btn btn-yellow" href="#tools">Try the free tools</a>
-          <a class="btn btn-ghost" href="#contact">Talk to us</a>
+          <a class="btn btn-yellow" href="#buyers">Find buyers for your product</a>
+          <a class="btn btn-ghost" href="#tools">Try the free tools</a>
         </div>
       </div>
 
@@ -80,13 +80,53 @@
     </div>
   </section>
 
+  <section class="buyers" id="buyers">
+    <div class="wrap buyers-grid">
+      <div>
+        <h2>Find buyers anywhere in the world.</h2>
+        <p class="buyers-lede">Most of exporting comes down to one question: who will actually buy this? We find companies abroad that already import products like yours, show you what they buy and how often, and help you get in front of them.</p>
+        <ul class="get">
+          <li>A shortlist of active importers in the countries you choose</li>
+          <li>What each one imports, where from, and roughly how often</li>
+          <li>Contact details wherever we can find them</li>
+          <li>Help with the first approach, if you want it</li>
+        </ul>
+        <ol class="mini-steps">
+          <li><strong>You tell us the product</strong> and where you'd like to sell it.</li>
+          <li><strong>We find who's buying it</strong> in those markets today.</li>
+          <li><strong>You get your shortlist</strong>, ready to work through.</li>
+        </ol>
+      </div>
+
+      <form class="buyer-form" id="buyer-request" novalidate>
+        <h3>Request a buyer shortlist</h3>
+        <label>What do you sell?
+          <input name="product" placeholder="Basmati rice, cotton towels, brake pads…" required>
+        </label>
+        <label>HS code <small>Optional. The customs code for your product, if you know it.</small>
+          <input name="hs" placeholder="e.g. 100630" inputmode="numeric">
+        </label>
+        <label>Which countries interest you?
+          <input name="markets" placeholder="UAE, Germany, USA… or leave blank and we'll suggest some">
+        </label>
+        <p class="err" hidden>Tell us what you sell first.</p>
+        <button class="btn btn-dark" type="submit">Continue</button>
+        <p class="hint">Next you'll add your name and email. Quotes are free and fixed-fee.</p>
+      </form>
+    </div>
+  </section>
+
   <section class="services" id="services">
     <div class="wrap">
       <div class="services-head">
         <h2>What we help with</h2>
-        <p>Big companies have an export department. Most smaller ones don't. We fill that gap, for one project or for as long as you need us.</p>
+        <p>Buyers are where it starts, but exporting has plenty of other moving parts. We can help with those too, for one project or for as long as you need us.</p>
       </div>
       <div class="svc-grid">
+        <article class="svc">
+          <h3>Global buyers</h3>
+          <p>Companies abroad that already import what you make, and how to reach them.</p>
+        </article>
         <article class="svc">
           <h3>Picking a market</h3>
           <p>Where your product, pricing and capacity give you a real chance, and where they don't.</p>
@@ -94,10 +134,6 @@
         <article class="svc">
           <h3>Pricing and paperwork</h3>
           <p>Landed cost, terms of sale, documents and product rules, sorted before the first order lands.</p>
-        </article>
-        <article class="svc">
-          <h3>Finding buyers</h3>
-          <p>Who to approach in a new market, and how to get your product in front of them.</p>
         </article>
         <article class="svc">
           <h3>Ongoing support</h3>
@@ -293,17 +329,17 @@
           <a class="btn btn-line" href="#contact" data-plan="Export Review">Ask about the Review</a>
         </article>
         <article class="plan plan-mid">
-          <p class="plan-for">Know where you're going</p>
-          <h3>Launch</h3>
-          <p>Hands-on help getting into one market, from preparation to your first orders.</p>
+          <p class="plan-for">Want new customers abroad</p>
+          <h3>Global Buyers</h3>
+          <p>A shortlist of real buyers for your product in the countries you choose, and help reaching them.</p>
           <ul>
-            <li>The Review, focused on your chosen market</li>
-            <li>Export pricing and terms of sale</li>
-            <li>A documents and product rules checklist</li>
-            <li>Help approaching buyers and partners</li>
+            <li>Active importers of products like yours</li>
+            <li>What they buy, where from, and how often</li>
+            <li>Contact details where available</li>
+            <li>Help with the first approach</li>
           </ul>
-          <p class="plan-price">Project, fixed fee</p>
-          <a class="btn btn-yellow" href="#contact" data-plan="Launch">Ask about Launch</a>
+          <p class="plan-price">One-off or monthly, fixed fee</p>
+          <a class="btn btn-yellow" href="#contact" data-plan="Global Buyers">Ask about Global Buyers</a>
         </article>
         <article class="plan">
           <p class="plan-for">Already exporting</p>
@@ -391,8 +427,8 @@
           <label>Interested in
             <select name="plan">
               <option>Not sure yet</option>
+              <option>Global Buyers</option>
               <option>Export Review</option>
-              <option>Launch</option>
               <option>Export Desk</option>
             </select>
           </label>
