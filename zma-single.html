@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZMA — Export Consultancy</title>
-<meta name="description" content="ZMA is an export consultancy helping businesses grow internationally with clear advice and support.">
+<title>ZMA — Your export department, without the hiring</title>
+<meta name="description" content="ZMA is an export consultancy for growing businesses. Choose where to sell, get ready to ship and keep it going — without building an export team first.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBvbHlnb24gcG9pbnRzPSIwLDAgMzIsMCAxNiwxNiIgZmlsbD0iI2YyYzEyZSIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMCAzMiwzMiAxNiwxNiIgZmlsbD0iIzFmNGZiNCIvPjxwb2x5Z29uIHBvaW50cz0iMCwzMiAzMiwzMiAxNiwxNiIgZmlsbD0iI2NmM2IyYSIvPjxwb2x5Z29uIHBvaW50cz0iMCwwIDAsMzIgMTYsMTYiIGZpbGw9IiMwZTExMTYiLz48L3N2Zz4K">
 <style>
 /* ZMA — identity built on the International Code of Signals: Z (Zulu), M (Mike), A (Alfa).
@@ -156,39 +156,65 @@ mark.fill { background: #ffe58a; color: #5a4300; padding: 0 4px; font-weight: 70
 .hoist g:nth-of-type(3) .flag { animation-delay: .3s; }
 @keyframes hoist { from { transform: translateY(70px); opacity: 0; } }
 
-/* ---------- Name strip ---------- */
-.strip { background: var(--ink); color: var(--paper); padding: 30px 0; }
-.strip-inner { display: flex; align-items: center; gap: 28px; }
-.strip-mark { color: var(--paper); flex: none; }
-.strip-mark .mark { height: 30px; width: auto; }
-.strip p { margin: 0; font-size: 19px; font-weight: 500; font-stretch: 112%; line-height: 1.4; }
+.hero-note { margin: 18px 0 0; font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; color: var(--muted); }
+.hero-note::before { content: "\2713\00a0"; color: var(--blue); font-weight: 500; }
+
+/* ---------- Promises ---------- */
+.promises { background: var(--ink); color: #d8dbe1; padding: 30px 0; }
+.promise-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.promise-row li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.5; }
+.promise-row li::before { content: ""; position: absolute; left: 0; top: 6px; width: 10px; height: 10px; background: var(--yellow); }
+.promise-row li:nth-child(2)::before { background: var(--blue); }
+.promise-row li:nth-child(3)::before { background: var(--red); }
+.promise-row li:nth-child(4)::before { background: var(--paper); }
+.promise-row strong { display: block; color: var(--paper); font-weight: 750; font-stretch: 112%; font-size: 16px; margin-bottom: 2px; }
 
 /* ---------- Section scaffolding ---------- */
 section { padding: 120px 0; }
-.hero, .strip { padding-left: 0; padding-right: 0; }
 .sec-head { display: grid; grid-template-columns: 280px 1fr; gap: 40px; align-items: baseline; margin-bottom: 64px; }
-.sec-head h2, .fees h2 {
+.sec-head h2, .problem h2, .check h2, .faq h2 {
   margin: 0;
   font-weight: 800;
   font-stretch: 118%;
-  font-size: clamp(32px, 3.9vw, 54px);
-  line-height: 1.04;
+  font-size: clamp(30px, 3.7vw, 52px);
+  line-height: 1.05;
   letter-spacing: -.02em;
-  max-width: 17em;
+  max-width: 18em;
 }
 
-/* ---------- About ---------- */
-.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-left: 320px; }
-.pillar { border-top: 6px solid var(--yellow); padding-top: 24px; }
-.pillar:nth-child(2) { border-top-color: var(--blue); }
-.pillar:nth-child(3) { border-top-color: var(--red); }
-.pillar .num { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-.pillar h3 { margin: 10px 0 8px; font-size: 27px; font-weight: 800; font-stretch: 115%; letter-spacing: -.01em; }
-.pillar p { margin: 0; color: var(--ink-2); }
+/* ---------- Problem ---------- */
+.problem { padding-bottom: 96px; }
+.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+.problem h2 { margin-top: 18px; }
+.tangle { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); counter-reset: tangle; }
+.tangle li { display: flex; gap: 12px; padding: 15px 14px 15px 0; border-bottom: 1px dashed var(--line); font-weight: 600; font-stretch: 106%; font-size: 17px; counter-increment: tangle; }
+.tangle li:nth-child(odd) { border-right: 1px dashed var(--line); }
+.tangle li:nth-child(even) { padding-left: 16px; }
+.tangle li::before { content: counter(tangle, decimal-leading-zero); font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--red); padding-top: 3px; }
+.problem-out { margin: 0; font-size: 21px; line-height: 1.45; font-stretch: 106%; }
+.problem-out strong { background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%); }
 
-/* ---------- Approach: a three-leg voyage ---------- */
+/* ---------- Services ---------- */
+.services { background: var(--paper-2); border-top: 2px solid var(--ink); }
+.svc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--ink); border: 2px solid var(--ink); margin-left: 320px; }
+.svc { position: relative; padding: 34px 32px 36px; background: var(--paper); }
+.svc::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 6px; background: var(--yellow); }
+.svc:nth-child(2)::before { background: var(--blue); }
+.svc:nth-child(3)::before { background: var(--red); }
+.svc:nth-child(4)::before { background: var(--ink); }
+.svc-q { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; color: var(--muted); }
+.svc h3 { margin: 10px 0; font-size: 25px; line-height: 1.15; font-weight: 800; font-stretch: 114%; }
+.svc p { margin: 0; color: var(--ink-2); }
+
+/* ---------- Audience ---------- */
+.aud-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-left: 320px; }
+.aud { border-left: 4px solid var(--ink); padding: 4px 0 4px 22px; }
+.aud h3 { margin: 0 0 8px; font-size: 22px; font-weight: 800; font-stretch: 112%; }
+.aud p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+/* ---------- How it works: a four-leg voyage ---------- */
 .voyage { background: var(--paper-2); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
-.legs { list-style: none; margin: 0 0 0 320px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; position: relative; }
+.legs { list-style: none; margin: 0 0 0 320px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; position: relative; }
 .legs::before { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; border-top: 2px dashed var(--ink); }
 .leg { position: relative; padding-top: 48px; }
 .leg::before {
@@ -199,35 +225,92 @@ section { padding: 120px 0; }
 }
 .leg:last-child::before { background: var(--red); border-color: var(--red); }
 .leg .label { display: block; margin-bottom: 8px; }
-.leg h3 { margin: 0 0 8px; font-size: 25px; font-weight: 800; font-stretch: 115%; }
+.leg h3 { margin: 0 0 8px; font-size: 24px; font-weight: 800; font-stretch: 115%; }
 .leg p { margin: 0; color: var(--ink-2); font-size: 16px; }
 
-/* ---------- Fees ---------- */
-.fees { background: var(--navy); color: var(--paper); }
-.fees-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; }
-.fees .label { color: var(--yellow); }
-.fees h2 { margin: 18px 0 22px; }
-.fees p { color: #c3cde0; max-width: 31em; margin: 0 0 32px; }
-.terms-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid rgba(243,239,230,.25); }
-.terms-list li { display: flex; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 2px solid rgba(243,239,230,.25); font-size: 18px; font-weight: 500; }
-.terms-list span { font-family: var(--mono); font-size: 12.5px; color: var(--yellow); min-width: 26px; }
+/* ---------- Plans ---------- */
+.plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+.plan { display: flex; flex-direction: column; padding: 30px 28px 28px; background: var(--white); border: 2px solid var(--ink); }
+.plan-top { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.plan-flag { width: 36px; height: 24px; flex: none; outline: 1px solid var(--ink); }
+.plan-tag { font-family: var(--mono); font-size: 11.5px; line-height: 1.35; letter-spacing: .04em; color: var(--muted); }
+.plan h3 { margin: 22px 0 10px; font-size: 32px; line-height: 1; font-weight: 850; font-stretch: 120%; letter-spacing: -.015em; }
+.plan-sum { margin: 0 0 22px; color: var(--ink-2); }
+.plan ul { list-style: none; margin: 0 0 26px; padding: 0; border-top: 1px solid var(--line); }
+.plan li { position: relative; padding: 11px 0 11px 24px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.plan li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 9px; height: 9px; background: var(--ink); transform: rotate(45deg); }
+.plan-price { margin: auto 0 18px; font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.plan .btn { justify-content: center; }
+.plan-mid { background: var(--navy); color: var(--paper); border-color: var(--navy); transform: translateY(-14px); box-shadow: 10px 10px 0 var(--yellow); }
+.plan-mid .plan-tag { color: var(--yellow); }
+.plan-mid .plan-sum { color: #c3cde0; }
+.plan-mid ul, .plan-mid li { border-color: rgba(243,239,230,.2); }
+.plan-mid li::before { background: var(--yellow); }
+.plan-mid .plan-flag { outline-color: var(--paper); }
+.plan-mid .btn-dark { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.plan-mid .btn-dark:hover { background: var(--paper); border-color: var(--paper); }
+.plans-foot { margin: 36px 0 0; font-size: 15px; color: var(--muted); }
+.plans-foot a { color: var(--blue); }
+
+/* ---------- Readiness check ---------- */
+.check { background: var(--navy); color: var(--paper); }
+.check-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+.check-intro { position: sticky; top: calc(var(--head) + 32px); }
+.check .label { color: var(--yellow); }
+.check h2 { margin: 18px 0 20px; }
+.check-intro p { margin: 0 0 16px; color: #c3cde0; }
+.check-intro .check-privacy { padding-left: 14px; border-left: 3px solid var(--yellow); font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: #9fb3d9; }
+.quiz { padding: 32px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--yellow); }
+.quiz fieldset { margin: 0 0 26px; padding: 0; border: 0; min-width: 0; }
+.quiz legend { display: flex; gap: 12px; margin-bottom: 12px; padding: 0; font-weight: 700; font-stretch: 106%; font-size: 18px; line-height: 1.35; }
+.quiz legend span { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--red); padding-top: 4px; }
+.quiz label { display: inline-flex; align-items: center; gap: 8px; margin: 0 8px 8px 0; padding: 9px 14px; border: 2px solid var(--ink-2); background: var(--white); cursor: pointer; font-size: 15px; transition: background .12s, color .12s, border-color .12s; }
+.quiz label:hover { border-color: var(--blue); }
+.quiz input[type="radio"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.quiz label:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.quiz label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.quiz-err { margin: 0 0 14px; color: var(--red); font-weight: 600; font-size: 14px; }
+.result { margin-top: 30px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.result-head { display: flex; align-items: center; gap: 22px; }
+.score { font-weight: 900; font-stretch: 125%; font-size: 64px; line-height: 1; letter-spacing: -.03em; }
+.score small { margin-left: 4px; font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.result h3 { margin: 6px 0 0; font-size: 26px; font-weight: 800; font-stretch: 114%; }
+.meter { height: 10px; margin: 20px 0 18px; background: var(--paper-2); border: 1px solid var(--ink); }
+.meter i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--red), var(--yellow) 55%, var(--blue)); transition: width .6s ease; }
+.result h4 { margin: 18px 0 8px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.result ul { margin: 0; padding-left: 20px; }
+.result li { margin-bottom: 6px; }
+.result-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+/* ---------- FAQ ---------- */
+.faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+.faq h2 { margin-top: 18px; }
+.faq-list { border-top: 2px solid var(--ink); }
+.faq details { border-bottom: 2px solid var(--ink); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; list-style: none; cursor: pointer; font-size: 20px; font-weight: 700; font-stretch: 108%; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--ink); font-size: 20px; font-weight: 500; line-height: 1; }
+.faq details[open] summary::after { content: "\2013"; background: var(--yellow); }
+.faq details p { max-width: 40em; margin: 0 0 24px; color: var(--ink-2); }
+.faq details a { color: var(--blue); }
 
 /* ---------- Contact ---------- */
-.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: end; }
-.contact h2 { margin: 18px 0 0; font-weight: 900; font-stretch: 125%; font-size: clamp(56px, 8.5vw, 128px); line-height: .9; letter-spacing: -.035em; }
-.contact-box { border-top: 6px solid var(--ink); padding-top: 26px; }
-.contact-box > p { margin: 0 0 22px; color: var(--ink-2); }
+.contact { background: var(--paper-2); border-top: 2px solid var(--ink); }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.contact h2 { margin: 18px 0 22px; font-weight: 900; font-stretch: 125%; font-size: clamp(56px, 8vw, 120px); line-height: .9; letter-spacing: -.035em; }
+.contact-lede { max-width: 28em; margin: 0 0 26px; font-size: 19px; color: var(--ink-2); }
 .contact-mail {
-  display: inline-block; margin-bottom: 26px;
-  font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; font-stretch: 112%;
+  display: inline-block; margin-bottom: 26px; padding-bottom: 4px;
+  font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; font-stretch: 112%;
   color: var(--blue); text-decoration: none; word-break: break-all;
   background: linear-gradient(var(--yellow), var(--yellow)) left bottom / 100% 6px no-repeat;
-  padding-bottom: 4px;
 }
 .contact-mail:hover { color: var(--ink); }
-.facts { margin: 0 0 30px; display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; font-size: 15px; }
-.facts dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.facts { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; font-size: 15px; }
+.facts dt { padding-top: 3px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .facts dd { margin: 0; }
+.enquiry { box-shadow: 10px 10px 0 var(--ink); }
 
 /* ---------- Footer ---------- */
 .foot { background: var(--ink); color: #b9bcc3; font-size: 14px; }
@@ -311,30 +394,39 @@ section { padding: 120px 0; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .sec-head { grid-template-columns: 1fr; gap: 14px; }
-  .pillars, .legs { margin-left: 0; }
+  .svc-grid, .aud-grid, .legs { margin-left: 0; }
+  .nav { gap: 24px; }
   .doc .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .toc { position: static; max-height: none; padding: 18px 22px; background: var(--white); border: 2px solid var(--ink); }
   .toc a { margin-left: 0; padding-left: 0; border-left: 0; }
 }
-@media (max-width: 920px) {
+@media (max-width: 980px) {
   .nav a:not(.btn) { display: none; }
-  .hero-grid, .fees-grid, .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-grid, .problem-grid, .check-grid, .faq-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .check-intro { position: static; }
   .hoist { min-height: 0; padding: 56px 24px 32px; }
   .hoist svg { max-height: 380px; }
+  .promise-row { grid-template-columns: 1fr 1fr; }
+  .plan-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .plan-mid { transform: none; }
+  .legs { grid-template-columns: 1fr 1fr; row-gap: 40px; }
+  .legs::before { display: none; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
   .foot-about { grid-column: 1 / -1; }
   section { padding: 88px 0; }
 }
 @media (max-width: 720px) {
-  .pillars { grid-template-columns: 1fr; gap: 32px; }
-  .legs { grid-template-columns: 1fr; gap: 0; padding-left: 40px; }
-  .legs::before { left: 8px; right: auto; top: 10px; bottom: 10px; border-top: 0; border-left: 2px dashed var(--ink); }
+  .svc-grid, .aud-grid { grid-template-columns: minmax(0, 1fr); }
+  .legs { grid-template-columns: minmax(0, 1fr); gap: 0; padding-left: 40px; }
+  .legs::before { display: block; left: 8px; right: auto; top: 10px; bottom: 10px; border-top: 0; border-left: 2px dashed var(--ink); }
   .leg { padding: 0 0 34px; }
   .leg::before { left: -40px; top: 6px; }
   .leg:last-child { padding-bottom: 0; }
-  .strip-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .strip p { font-size: 17px; }
-  .form .row { grid-template-columns: 1fr; }
+  .tangle { grid-template-columns: minmax(0, 1fr); }
+  .tangle li:nth-child(odd) { border-right: 0; }
+  .tangle li:nth-child(even) { padding-left: 0; }
+  .form .row { grid-template-columns: minmax(0, 1fr); }
+  .quiz { padding: 24px 20px; box-shadow: 6px 6px 0 var(--yellow); }
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 16px; }
@@ -344,8 +436,15 @@ section { padding: 120px 0; }
   .brand .word { font-size: 19px; }
   .nav .btn { padding: 9px 13px; font-size: 14px; }
   .lede { font-size: 18px; }
-  .foot-grid { grid-template-columns: 1fr; }
-  .facts { grid-template-columns: 1fr; gap: 2px; }
+  .hero-actions .btn { width: 100%; justify-content: center; }
+  .promise-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .svc { padding: 28px 22px 30px; }
+  .plan { padding: 24px 20px; }
+  .plan-mid { box-shadow: 6px 6px 0 var(--yellow); }
+  .enquiry { box-shadow: 6px 6px 0 var(--ink); }
+  .score { font-size: 52px; }
+  .foot-grid { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .facts dd { margin-bottom: 10px; }
   .summary, .choice, .form { padding: 20px; }
   .summary { box-shadow: 5px 5px 0 var(--yellow); }
@@ -364,27 +463,31 @@ section { padding: 120px 0; }
     <a class="brand" href="#home" aria-label="ZMA home"><svg class="mark" viewBox="0 0 106 22" role="img" aria-label="ZMA in signal flags: Zulu, Mike, Alfa"><g stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="1,1 31,1 16,11" fill="#f2c12e" stroke="none"/><polygon points="31,1 31,21 16,11" fill="#1f4fb4" stroke="none"/><polygon points="1,21 31,21 16,11" fill="#cf3b2a" stroke="none"/><polygon points="1,1 1,21 16,11" fill="#0e1116" stroke="none"/><rect x="1" y="1" width="30" height="20" fill="none"/><rect x="38" y="1" width="30" height="20" fill="#fff" stroke="none"/><polygon points="41.6,1 64.4,1 53,8.6" fill="#1f4fb4" stroke="none"/><polygon points="41.6,21 64.4,21 53,13.4" fill="#1f4fb4" stroke="none"/><polygon points="38,3.4 38,18.6 49.4,11" fill="#1f4fb4" stroke="none"/><polygon points="68,3.4 68,18.6 56.6,11" fill="#1f4fb4" stroke="none"/><rect x="38" y="1" width="30" height="20" fill="none"/><rect x="75" y="1" width="15" height="20" fill="#fff" stroke="none"/><polygon points="90,1 105,1 97,11 105,21 90,21" fill="#1f4fb4" stroke="none"/><polygon points="75,1 105,1 97,11 105,21 75,21" fill="none"/></g></svg>
 <span class="word">ZMA</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#about">About</a>
-      <a href="#approach">Approach</a>
-      <a href="#fees">Fees</a>
-      <a class="btn btn-dark" href="#contact">Contact</a>
+      <a href="#services">Services</a>
+      <a href="#plans">Plans</a>
+      <a href="#check">Readiness check</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-dark" href="#contact">Get started</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<div class="page" id="home" data-title="ZMA — Export Consultancy">
+<div class="page" id="home" data-title="ZMA — Your export department, without the hiring">
 
+
+  <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="kicker">Export consultancy</p>
-        <h1>Taking your business <span class="hl">beyond borders.</span></h1>
-        <p class="lede">ZMA is an export consultancy. We help businesses grow internationally, with clear advice and steady support along the way.</p>
+        <p class="kicker">Export consultancy for growing businesses</p>
+        <h1>Your export department, <span class="hl">without the hiring.</span></h1>
+        <p class="lede">ZMA helps businesses sell abroad: choosing where to go first, getting ready to ship, and keeping orders moving. You get an export team on your side, without building one yourself.</p>
         <div class="hero-actions">
-          <a class="btn btn-dark" href="#contact">Get in touch</a>
-          <a class="btn btn-line" href="#about">About us</a>
+          <a class="btn btn-dark" href="#check">Take the 2-minute readiness check</a>
+          <a class="btn btn-line" href="#plans">See how we work</a>
         </div>
+        <p class="hero-note">No charge until you accept a written quote.</p>
       </div>
 
       <figure class="hoist" aria-label="The letters Z, M and A as maritime signal flags, hoisted on a line">
@@ -427,100 +530,336 @@ section { padding: 120px 0; }
     </div>
   </section>
 
-  <section class="strip" aria-label="About our name">
-    <div class="wrap strip-inner">
-      <span class="strip-mark"><svg class="mark" viewBox="0 0 106 22" role="img" aria-label="ZMA in signal flags: Zulu, Mike, Alfa"><g stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="1,1 31,1 16,11" fill="#f2c12e" stroke="none"/><polygon points="31,1 31,21 16,11" fill="#1f4fb4" stroke="none"/><polygon points="1,21 31,21 16,11" fill="#cf3b2a" stroke="none"/><polygon points="1,1 1,21 16,11" fill="#0e1116" stroke="none"/><rect x="1" y="1" width="30" height="20" fill="none"/><rect x="38" y="1" width="30" height="20" fill="#fff" stroke="none"/><polygon points="41.6,1 64.4,1 53,8.6" fill="#1f4fb4" stroke="none"/><polygon points="41.6,21 64.4,21 53,13.4" fill="#1f4fb4" stroke="none"/><polygon points="38,3.4 38,18.6 49.4,11" fill="#1f4fb4" stroke="none"/><polygon points="68,3.4 68,18.6 56.6,11" fill="#1f4fb4" stroke="none"/><rect x="38" y="1" width="30" height="20" fill="none"/><rect x="75" y="1" width="15" height="20" fill="#fff" stroke="none"/><polygon points="90,1 105,1 97,11 105,21 90,21" fill="#1f4fb4" stroke="none"/><polygon points="75,1 105,1 97,11 105,21 75,21" fill="none"/></g></svg>
-</span>
-      <p>Our name, spelt in the flag alphabet ships use to speak to one another across open water.</p>
+  <!-- PROMISES -->
+  <section class="promises" aria-label="Our promises">
+    <div class="wrap">
+      <ul class="promise-row">
+        <li><strong>Quote first.</strong> A written scope and fee before any work starts.</li>
+        <li><strong>Change your mind?</strong> Full refund if you cancel before we begin.</li>
+        <li><strong>No surprise costs.</strong> We tell you about third-party fees before you incur them.</li>
+        <li><strong>Plain English.</strong> Advice you can act on, not jargon.</li>
+      </ul>
     </div>
   </section>
 
-  <section class="about" id="about">
+  <!-- PROBLEM -->
+  <section class="problem" id="why">
+    <div class="wrap problem-grid">
+      <div class="reveal">
+        <span class="label">The problem</span>
+        <h2>Selling abroad isn't one big job. It's fifty small ones that all have to be right.</h2>
+      </div>
+      <div class="reveal">
+        <ul class="tangle">
+          <li>Which country first?</li>
+          <li>Who actually buys this there?</li>
+          <li>What should it cost once it lands?</li>
+          <li>Which documents does it need?</li>
+          <li>Which rules apply to the product?</li>
+          <li>Who moves it, and how?</li>
+          <li>How do we get paid safely?</li>
+          <li>Who keeps all this going next month?</li>
+        </ul>
+        <p class="problem-out">Most growing businesses don't have an export team to answer these. <strong>That's the gap ZMA fills.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE HELP WITH -->
+  <section class="services" id="services">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="label">01 — About ZMA</span>
-        <h2>An export consultancy that works alongside you.</h2>
+        <span class="label">What we help with</span>
+        <h2>Four questions every exporter has to answer. We help you answer all of them.</h2>
       </div>
-      <div class="pillars">
-        <div class="pillar reveal">
-          <span class="num">01</span>
-          <h3>Advice</h3>
-          <p>Practical guidance shaped around your business.</p>
+      <div class="svc-grid">
+        <article class="svc reveal">
+          <span class="svc-q">Q1</span>
+          <h3>Where should we sell first?</h3>
+          <p>Choosing markets that fit your product, your prices and your capacity, so the first move isn't a guess.</p>
+        </article>
+        <article class="svc reveal">
+          <span class="svc-q">Q2</span>
+          <h3>Are we ready to ship?</h3>
+          <p>Export pricing, paperwork, product requirements and terms of sale, checked before an order arrives, not after.</p>
+        </article>
+        <article class="svc reveal">
+          <span class="svc-q">Q3</span>
+          <h3>Who will buy it?</h3>
+          <p>Working out what kind of buyers and partners to approach, and how to put your offer in front of them.</p>
+        </article>
+        <article class="svc reveal">
+          <span class="svc-q">Q4</span>
+          <h3>How do we keep it going?</h3>
+          <p>Ongoing support as orders come in: a steady hand for questions, problems and the next market.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section class="audience" id="who">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="label">Who it's for</span>
+        <h2>Built for businesses with a good product and no export team.</h2>
+      </div>
+      <div class="aud-grid">
+        <div class="aud reveal">
+          <h3>First-time exporters</h3>
+          <p>You've had interest from abroad, or you know you should be selling there. You want to do it properly the first time.</p>
         </div>
-        <div class="pillar reveal">
-          <span class="num">02</span>
-          <h3>Planning</h3>
-          <p>A clear way forward that fits your goals.</p>
+        <div class="aud reveal">
+          <h3>Occasional exporters</h3>
+          <p>You ship abroad now and then, but every order is a scramble. You want a repeatable way of doing it.</p>
         </div>
-        <div class="pillar reveal">
-          <span class="num">03</span>
-          <h3>Support</h3>
-          <p>Someone in your corner at every step.</p>
+        <div class="aud reveal">
+          <h3>Growing exporters</h3>
+          <p>Export is working and you want more markets, without hiring a full department to manage them.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="voyage" id="approach">
+  <!-- HOW IT WORKS -->
+  <section class="voyage" id="how">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="label">02 — Our approach</span>
-        <h2>Simple from the first conversation.</h2>
+        <span class="label">How it works</span>
+        <h2>Four steps. You only pay from step two, and only if you say yes.</h2>
       </div>
       <ol class="legs">
         <li class="leg reveal">
           <span class="label">Step 01</span>
           <h3>Talk</h3>
-          <p>Tell us about your business and where you want to go.</p>
+          <p>Tell us what you sell and where you'd like to sell it.</p>
         </li>
         <li class="leg reveal">
           <span class="label">Step 02</span>
-          <h3>Plan</h3>
-          <p>We send a written quote. Nothing is charged until you accept it.</p>
+          <h3>Quote</h3>
+          <p>A written scope and fixed fee. Nothing is charged until you accept it.</p>
         </li>
         <li class="leg reveal">
           <span class="label">Step 03</span>
-          <h3>Grow</h3>
-          <p>We stay with you as you take it forward.</p>
+          <h3>Work</h3>
+          <p>We plan, prepare and get you moving, with clear next steps at every stage.</p>
+        </li>
+        <li class="leg reveal">
+          <span class="label">Step 04</span>
+          <h3>Keep going</h3>
+          <p>Stop there, or keep us on as your export desk. Your choice.</p>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="fees" id="fees">
-    <div class="wrap fees-grid">
-      <div class="reveal">
-        <span class="label">03 — Fees &amp; payment</span>
-        <h2>Clear fees, agreed up front.</h2>
-        <p>Every engagement starts with a written quote that sets out the scope, the fee and the currency. You only pay what you have agreed to. Card payments are handled by a secure payment provider — we never see or store your full card details.</p>
-        <a class="btn btn-signal" href="#refunds">
-          Refund &amp; cancellation policy
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-        </a>
+  <!-- PLANS -->
+  <section class="plans" id="plans">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="label">Ways to work with us</span>
+        <h2>Three ways in. Every one is scoped and priced in writing before you pay.</h2>
       </div>
-      <ul class="terms-list reveal">
-        <li><span>01</span>Written quote before any work or payment</li>
-        <li><span>02</span>Secure card payments through a trusted payment provider</li>
-        <li><span>03</span>Questions about a charge answered within 2 business days</li>
-        <li><span>04</span>Full refund if you cancel before work starts</li>
-      </ul>
+      <div class="plan-grid">
+        <article class="plan reveal">
+          <div class="plan-top"><svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><polygon points="0,0 30,0 15,10" fill="#f2c12e"/><polygon points="30,0 30,20 15,10" fill="#1f4fb4"/><polygon points="0,20 30,20 15,10" fill="#cf3b2a"/><polygon points="0,0 0,20 15,10" fill="#0e1116"/></svg><span class="plan-tag">Start here if you're new to exporting</span></div>
+          <h3>Export Review</h3>
+          <p class="plan-sum">A clear answer to two questions: where should you sell first, and what has to be in place before you do.</p>
+          <ul>
+            <li>Look at your product, prices and capacity</li>
+            <li>Shortlist of markets worth a closer look</li>
+            <li>Readiness gaps, in order of priority</li>
+            <li>A written plan you can act on</li>
+          </ul>
+          <p class="plan-price">One-off · fixed fee</p>
+          <a class="btn btn-line" href="#contact" data-plan="Export Review">Ask about the Review</a>
+        </article>
+        <article class="plan plan-mid reveal">
+          <div class="plan-top"><svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><polygon points="3.6,0 26.4,0 15,7.6" fill="#1f4fb4"/><polygon points="3.6,20 26.4,20 15,12.4" fill="#1f4fb4"/><polygon points="0,2.4 0,17.6 11.4,10" fill="#1f4fb4"/><polygon points="30,2.4 30,17.6 18.6,10" fill="#1f4fb4"/></svg><span class="plan-tag">Start here if you know where you're going</span></div>
+          <h3>Launch</h3>
+          <p class="plan-sum">Hands-on help getting into a chosen market, from preparation through to your first orders.</p>
+          <ul>
+            <li>Everything in the Review, for your chosen market</li>
+            <li>Export pricing and terms of sale</li>
+            <li>Documents and product requirements checklist</li>
+            <li>Support approaching buyers and partners</li>
+          </ul>
+          <p class="plan-price">Project · fixed fee</p>
+          <a class="btn btn-dark" href="#contact" data-plan="Launch">Ask about Launch</a>
+        </article>
+        <article class="plan reveal">
+          <div class="plan-top"><svg class="plan-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#fff"/><polygon points="15,0 30,0 22,10 30,20 15,20" fill="#1f4fb4"/><polygon points="0.5,0.5 29,0.5 21.4,10 29,19.5 0.5,19.5" fill="none" stroke="#0e1116" stroke-width="1"/></svg><span class="plan-tag">Start here if you're already exporting</span></div>
+          <h3>Export Desk</h3>
+          <p class="plan-sum">Your part-time export department: ongoing support as orders come in and new markets open up.</p>
+          <ul>
+            <li>A team to call on for export questions</li>
+            <li>Help with each new order or problem</li>
+            <li>Regular review of what's working</li>
+            <li>Cancel any time, effective at period end</li>
+          </ul>
+          <p class="plan-price">Monthly · fixed fee</p>
+          <a class="btn btn-line" href="#contact" data-plan="Export Desk">Ask about the Desk</a>
+        </article>
+      </div>
+      <p class="plans-foot reveal">Fees are set in a written quote for your situation. Cancel before work starts and you get a full refund. See our <a href="#refunds">Refund &amp; Cancellation Policy</a>.</p>
     </div>
   </section>
 
+  <!-- READINESS CHECK -->
+  <section class="check" id="check">
+    <div class="wrap check-grid">
+      <div class="check-intro reveal">
+        <span class="label">Export Readiness Check</span>
+        <h2>How ready are you to export?</h2>
+        <p>Six quick questions. You'll get a readiness score, the gaps worth fixing first, and the way of working with us that fits.</p>
+        <p class="check-privacy">It runs entirely in your browser. Nothing is sent or stored unless you choose to email us your results.</p>
+      </div>
+
+      <form class="quiz reveal" id="readiness" novalidate>
+        <fieldset>
+          <legend><span>01</span>Have you sold outside your home country before?</legend>
+          <label><input type="radio" name="q1" value="0"> Not yet</label>
+          <label><input type="radio" name="q1" value="1"> Now and then</label>
+          <label><input type="radio" name="q1" value="2"> Regularly</label>
+        </fieldset>
+        <fieldset>
+          <legend><span>02</span>Do you know which country you'd sell to first?</legend>
+          <label><input type="radio" name="q2" value="0"> Not yet</label>
+          <label><input type="radio" name="q2" value="1"> We have a shortlist</label>
+          <label><input type="radio" name="q2" value="2"> Yes, we've decided</label>
+        </fieldset>
+        <fieldset>
+          <legend><span>03</span>Have you worked out export prices, including shipping and duties?</legend>
+          <label><input type="radio" name="q3" value="0"> No</label>
+          <label><input type="radio" name="q3" value="1"> Roughly</label>
+          <label><input type="radio" name="q3" value="2"> Yes, in detail</label>
+        </fieldset>
+        <fieldset>
+          <legend><span>04</span>Do you know which documents and product rules apply abroad?</legend>
+          <label><input type="radio" name="q4" value="0"> No idea yet</label>
+          <label><input type="radio" name="q4" value="1"> Partly</label>
+          <label><input type="radio" name="q4" value="2"> Yes</label>
+        </fieldset>
+        <fieldset>
+          <legend><span>05</span>Could you fulfil a larger order than you do today?</legend>
+          <label><input type="radio" name="q5" value="0"> Not sure</label>
+          <label><input type="radio" name="q5" value="1"> With some notice</label>
+          <label><input type="radio" name="q5" value="2"> Yes</label>
+        </fieldset>
+        <fieldset>
+          <legend><span>06</span>Who would run exporting day to day?</legend>
+          <label><input type="radio" name="q6" value="0"> Nobody yet</label>
+          <label><input type="radio" name="q6" value="1"> Someone, part-time</label>
+          <label><input type="radio" name="q6" value="2"> A dedicated person</label>
+        </fieldset>
+        <p class="quiz-err" hidden>Please answer all six questions.</p>
+        <button class="btn btn-dark" type="submit">See my result</button>
+
+        <div class="result" id="readiness-result" hidden aria-live="polite">
+          <div class="result-head">
+            <div class="score"><span id="score-num">0</span><small>/ 12</small></div>
+            <div>
+              <span class="label" id="score-stage">Stage</span>
+              <h3 id="score-title">Result</h3>
+            </div>
+          </div>
+          <div class="meter" aria-hidden="true"><i id="score-bar"></i></div>
+          <p id="score-text"></p>
+          <div id="score-gaps"></div>
+          <div class="result-actions">
+            <a class="btn btn-signal" id="score-plan" href="#contact">Ask about this plan</a>
+            <button class="btn btn-line" type="button" id="score-reset">Start again</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div class="reveal">
+        <span class="label">Questions</span>
+        <h2>The honest answers.</h2>
+      </div>
+      <div class="faq-list reveal">
+        <details>
+          <summary>How much does it cost?</summary>
+          <p>It depends on what you need, so every engagement gets a written quote with a fixed fee. You don't pay anything until you've accepted it.</p>
+        </details>
+        <details>
+          <summary>Can you guarantee we'll win orders abroad?</summary>
+          <p>No, and you should be wary of anyone who does. Results depend on markets, buyers and authorities outside anyone's control. What we can promise is careful, practical work and advice you can act on.</p>
+        </details>
+        <details>
+          <summary>Do you ship the goods or handle customs for us?</summary>
+          <p>We're consultants: we don't take ownership of goods or act as your freight forwarder or customs broker unless your quote says so. We help you prepare, and work alongside the specialists who do.</p>
+        </details>
+        <details>
+          <summary>What if we change our mind?</summary>
+          <p>Cancel before work starts and you get a full refund. After that, you pay only for the work done. Monthly support can be cancelled any time, effective at the end of the period. The details are in our <a href="#refunds">Refund &amp; Cancellation Policy</a>.</p>
+        </details>
+        <details>
+          <summary>What do you do with our information?</summary>
+          <p>We use it to advise you and run your engagement, keep it confidential, and never sell it. This website uses no tracking or advertising cookies. See our <a href="#privacy">Privacy Policy</a>.</p>
+        </details>
+        <details>
+          <summary>Who is behind ZMA?</summary>
+          <p>ZMA is a trading name of CORPCIO Global LLC, a limited liability company registered in Delaware, USA.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
   <section class="contact" id="contact">
     <div class="wrap contact-grid">
       <div class="reveal">
-        <span class="label">04 — Get in touch</span>
+        <span class="label">Get started</span>
         <h2>Let's talk.</h2>
-      </div>
-      <div class="contact-box reveal">
-        <p>Send us a short message about your business and we'll get back to you. Questions about a payment or a refund go to the same address.</p>
+        <p class="contact-lede">Tell us what you sell and where you'd like to sell it. We'll come back with how we'd approach it, and a quote if it makes sense.</p>
         <a class="contact-mail" href="mailto:support@zma.app">support@zma.app</a>
         <dl class="facts">
           <dt>Head office</dt><dd>8 The Green, Suite 4000, Dover, DE 19901, USA</dd>
         </dl>
-        <a class="btn btn-dark" href="mailto:support@zma.app?subject=Enquiry">Email us</a>
       </div>
+
+      <form class="form enquiry reveal" id="enquiry" data-to="support@zma.app" novalidate>
+        <div class="row">
+          <label>Your name
+            <input name="name" autocomplete="name" required>
+          </label>
+          <label>Company
+            <input name="company" autocomplete="organization">
+          </label>
+        </div>
+        <label>Email
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>What do you sell?
+          <input name="product" placeholder="e.g. furniture, spices, machine parts">
+        </label>
+        <div class="row">
+          <label>Where would you like to sell?
+            <input name="markets" placeholder="Countries or regions, if you know">
+          </label>
+          <label>Interested in
+            <select name="plan">
+              <option>Not sure yet</option>
+              <option>Export Review</option>
+              <option>Launch</option>
+              <option>Export Desk</option>
+            </select>
+          </label>
+        </div>
+        <label>Anything else? <small>Optional</small>
+          <textarea name="message"></textarea>
+        </label>
+        <input type="hidden" name="readiness">
+        <p class="err" hidden>Please add your name and a valid email address.</p>
+        <div><button class="btn btn-dark" type="submit">Prepare my enquiry email</button></div>
+        <p class="hint">This opens a pre-filled email to support@zma.app in your email app. Nothing is sent until you press send.</p>
+      </form>
     </div>
   </section>
 
@@ -1132,6 +1471,110 @@ section { padding: 120px 0; }
       location.href = 'mailto:' + form.getAttribute('data-to') +
         '?subject=' + encodeURIComponent('Privacy request: ' + type) +
         '&body=' + encodeURIComponent(body);
+    });
+  }
+
+  // Enquiry form: prepares an email, like the privacy form. Plan buttons pre-select a plan.
+  var enquiry = document.getElementById('enquiry');
+  function choosePlan(name) {
+    if (!enquiry || !name) return;
+    var sel = enquiry.elements.plan;
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].text === name) sel.selectedIndex = i;
+  }
+  document.querySelectorAll('[data-plan]').forEach(function (a) {
+    a.addEventListener('click', function () { choosePlan(a.getAttribute('data-plan')); });
+  });
+  if (enquiry) {
+    enquiry.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = enquiry.elements, err = enquiry.querySelector('.err');
+      if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) { err.hidden = false; return; }
+      err.hidden = true;
+      var plan = f.plan.options[f.plan.selectedIndex].text;
+      var lines = [
+        'Name: ' + f.name.value.trim(),
+        'Company: ' + (f.company.value.trim() || '-'),
+        'Email: ' + f.email.value.trim(),
+        'What we sell: ' + (f.product.value.trim() || '-'),
+        'Where we would like to sell: ' + (f.markets.value.trim() || '-'),
+        'Interested in: ' + plan
+      ];
+      if (f.readiness.value) lines.push('Readiness check: ' + f.readiness.value);
+      lines.push('', f.message.value.trim() || '');
+      location.href = 'mailto:' + enquiry.getAttribute('data-to') +
+        '?subject=' + encodeURIComponent('Enquiry: ' + plan + ' (' + (f.company.value.trim() || f.name.value.trim()) + ')') +
+        '&body=' + encodeURIComponent(lines.join('\n').trim());
+    });
+  }
+
+  // Export Readiness Check: scores six answers in the browser. Nothing is sent or stored.
+  var quiz = document.getElementById('readiness');
+  if (quiz) {
+    var gaps = {
+      q1: ['First export orders', 'You haven\'t exported yet, so the first orders deserve a careful plan.'],
+      q2: ['Market choice', 'Choose a first market on evidence, not instinct.'],
+      q3: ['Export pricing', 'Work out the landed cost, including shipping, duties and fees, before you quote.'],
+      q4: ['Documents and product rules', 'Check which paperwork and product requirements apply before an order arrives.'],
+      q5: ['Capacity', 'Make sure you can deliver a bigger order before you win one.'],
+      q6: ['Ownership', 'Someone needs to own exporting day to day.']
+    };
+    var stages = [
+      { max: 4, stage: 'Getting started', title: 'You\'re at the starting line.', plan: 'Export Review',
+        text: 'There\'s groundwork to do before the first shipment, and now is exactly the right time to do it.' },
+      { max: 8, stage: 'Ready to launch', title: 'You\'re close.', plan: 'Launch',
+        text: 'The foundations are partly there. Closing the gaps below is what turns interest abroad into orders.' },
+      { max: 12, stage: 'Ready to scale', title: 'You\'re ready to grow.', plan: 'Export Desk',
+        text: 'The basics are in place. The next step is more markets, without more overhead.' }
+    ];
+    var result = document.getElementById('readiness-result');
+    var qErr = quiz.querySelector('.quiz-err');
+    quiz.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var score = 0, weak = [], partly = [];
+      for (var i = 1; i <= 6; i++) {
+        var picked = quiz.querySelector('input[name="q' + i + '"]:checked');
+        if (!picked) { qErr.hidden = false; return; }
+        var v = +picked.value;
+        score += v;
+        if (v === 0) weak.push('q' + i); else if (v === 1) partly.push('q' + i);
+      }
+      qErr.hidden = true;
+      var s = stages.filter(function (x) { return score <= x.max; })[0];
+      var focus = (weak.length ? weak : partly).slice(0, 3);
+      document.getElementById('score-num').textContent = score;
+      document.getElementById('score-stage').textContent = s.stage;
+      document.getElementById('score-title').textContent = s.title;
+      document.getElementById('score-text').textContent = s.text;
+      document.getElementById('score-bar').style.width = (score / 12 * 100) + '%';
+      var g = document.getElementById('score-gaps');
+      g.innerHTML = '';
+      if (focus.length) {
+        var h = document.createElement('h4'); h.textContent = 'Worth fixing first'; g.appendChild(h);
+        var ul = document.createElement('ul');
+        focus.forEach(function (k) {
+          var li = document.createElement('li');
+          var b = document.createElement('strong'); b.textContent = gaps[k][0] + '. ';
+          li.appendChild(b); li.appendChild(document.createTextNode(gaps[k][1])); ul.appendChild(li);
+        });
+        g.appendChild(ul);
+      }
+      var note = document.createElement('p'); note.className = 'result-note';
+      note.textContent = 'General pointers based on your answers, not advice for your specific situation.';
+      g.appendChild(note);
+      var planBtn = document.getElementById('score-plan');
+      planBtn.textContent = 'Ask about ' + s.plan;
+      planBtn.onclick = function () {
+        choosePlan(s.plan);
+        if (enquiry) enquiry.elements.readiness.value = score + '/12 (' + s.stage + ')' +
+          (focus.length ? '; focus: ' + focus.map(function (k) { return gaps[k][0]; }).join(', ') : '');
+      };
+      result.hidden = false;
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('score-reset').addEventListener('click', function () {
+      quiz.reset();
+      result.hidden = true;
+      quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 })();
