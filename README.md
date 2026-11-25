@@ -17,3 +17,7 @@ Edit pages in `src/`, never in `dist/` (it is wiped on every build). `{{key}}` i
 ## Single-file version
 
 `node build-single.mjs` (after `node build.mjs`) writes `zma-single.html`: the whole site in one self-contained file, with fonts, images, CSS and JS inlined. All five pages are inside it, and the address hash picks the page: `#terms`, `#privacy`, `#refunds`, `#privacy-choices` (home is the default). Sections on the legal pages are prefixed with their page, e.g. `#terms-disputes`. It doesn't need the `.htaccess` security headers to work, but it also doesn't get them unless it is served next to one that allows inline styles and scripts.
+
+## Identity
+
+The brand is "ZMA" spelt in the International Code of Signals: Z (Zulu: yellow top, blue fly, red bottom, black hoist), M (Mike: blue with a white saltire) and A (Alfa: white and blue swallowtail). The logo is `src/partials/mark.html` (inline SVG, so no image files); the favicon is the Zulu flag. The palette comes from the flags (see the `:root` colours in `site.css`). Type is Archivo (variable, wide "expanded" cuts for display) with IBM Plex Mono for labels, both self-hosted.

@@ -38,16 +38,13 @@ function fixLinks(html, currentId) {
 
 const index = read('index.html');
 const header = index.match(/<a class="skip"[\s\S]*?<\/header>/)[0];
-const footer = index.match(/<footer>[\s\S]*?<\/footer>/)[0];
+const footer = index.match(/<footer[\s\S]*?<\/footer>/)[0];
 
+// The identity is all inline SVG, so fonts are the only binary assets to inline.
 let css = read('assets/site.css')
-  .replace(/url\("fonts\/([\w-]+\.woff2)"\)/g, (_, f) => `url("${dataUri(`assets/fonts/${f}`, 'font/woff2')}")`)
-  // One copy of the photo is enough for both the hero and the fees band.
-  .replace(/url\("\.\.\/img\/globe(-900)?\.jpg"\)/g, () => 'url("__GLOBE__")');
-css = css.split('__GLOBE__').join(dataUri('img/globe.jpg', 'image/jpeg'));
+  .replace(/url\("fonts\/([\w-]+\.woff2)"\)/g, (_, f) => `url("${dataUri(`assets/fonts/${f}`, 'font/woff2')}")`);
 css += '\n.page[hidden] { display: none !important; }\n';
 
-const logo = dataUri('img/zma-logo.png', 'image/png');
 const icon = dataUri('assets/icon.svg', 'image/svg+xml');
 const js = read('assets/site.js');
 
@@ -120,7 +117,7 @@ ${router}
 </script>
 </body>
 </html>
-`.split('src="img/zma-logo.png"').join(`src="${logo}"`);
+`;
 
 fs.writeFileSync(out, doc);
 console.log(`Wrote ${out} (${Math.round(doc.length / 1024)} KB)`);

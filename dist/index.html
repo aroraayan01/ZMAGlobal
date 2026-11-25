@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1116">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-<link rel="preload" href="assets/fonts/Lato-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 
 <title>ZMA — Export Consultancy</title>
@@ -12,14 +13,16 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="signal-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="ZMA home"><img src="img/zma-logo.png" alt="ZMA Import Export Consulting" width="137" height="50"></a>
+    <a class="brand" href="index.html" aria-label="ZMA home"><svg class="mark" viewBox="0 0 106 22" role="img" aria-label="ZMA in signal flags: Zulu, Mike, Alfa"><g stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="1,1 31,1 16,11" fill="#f2c12e" stroke="none"/><polygon points="31,1 31,21 16,11" fill="#1f4fb4" stroke="none"/><polygon points="1,21 31,21 16,11" fill="#cf3b2a" stroke="none"/><polygon points="1,1 1,21 16,11" fill="#0e1116" stroke="none"/><rect x="1" y="1" width="30" height="20" fill="none"/><rect x="38" y="1" width="30" height="20" fill="#fff" stroke="none"/><polygon points="41.6,1 64.4,1 53,8.6" fill="#1f4fb4" stroke="none"/><polygon points="41.6,21 64.4,21 53,13.4" fill="#1f4fb4" stroke="none"/><polygon points="38,3.4 38,18.6 49.4,11" fill="#1f4fb4" stroke="none"/><polygon points="68,3.4 68,18.6 56.6,11" fill="#1f4fb4" stroke="none"/><rect x="38" y="1" width="30" height="20" fill="none"/><rect x="75" y="1" width="15" height="20" fill="#fff" stroke="none"/><polygon points="90,1 105,1 97,11 105,21 90,21" fill="#1f4fb4" stroke="none"/><polygon points="75,1 105,1 97,11 105,21 75,21" fill="none"/></g></svg>
+<span class="word">ZMA</span></a>
     <nav class="nav" aria-label="Main">
       <a href="index.html#about">About</a>
       <a href="index.html#approach">Approach</a>
       <a href="index.html#fees">Fees</a>
-      <a class="btn btn-dark" href="index.html#contact">Contact us</a>
+      <a class="btn btn-dark" href="index.html#contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -27,39 +30,84 @@
 
 <main id="main">
   <section class="hero">
-    <div class="hero-grid">
+    <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="label">Export consultancy</span>
-        <h1>Taking your business <em>beyond borders.</em></h1>
+        <p class="kicker">Export consultancy</p>
+        <h1>Taking your business <span class="hl">beyond borders.</span></h1>
         <p class="lede">ZMA is an export consultancy. We help businesses grow internationally, with clear advice and steady support along the way.</p>
         <div class="hero-actions">
           <a class="btn btn-dark" href="#contact">Get in touch</a>
           <a class="btn btn-line" href="#about">About us</a>
         </div>
       </div>
-      <div class="hero-photo" role="img" aria-label="Close-up of a globe"></div>
+
+      <figure class="hoist" aria-label="The letters Z, M and A as maritime signal flags, hoisted on a line">
+        <span class="hoist-cap">International Code of Signals</span>
+        <svg viewBox="0 0 300 470" aria-hidden="true">
+          <line class="halyard" x1="60" y1="0" x2="60" y2="470"/>
+          <g transform="translate(60 30)"><g class="flag">
+            <polygon points="0,0 150,0 75,50" fill="#f2c12e"/>
+            <polygon points="150,0 150,100 75,50" fill="#1f4fb4"/>
+            <polygon points="0,100 150,100 75,50" fill="#cf3b2a"/>
+            <polygon points="0,0 0,100 75,50" fill="#0e1116"/>
+            <rect class="edge" width="150" height="100"/>
+            <text class="flag-letter" x="176" y="52">Z</text>
+            <text class="flag-word" x="178" y="76">ZULU</text>
+          </g></g>
+          <g transform="translate(60 180)"><g class="flag">
+            <rect width="150" height="100" fill="#fff"/>
+            <polygon points="18,0 132,0 75,38" fill="#1f4fb4"/>
+            <polygon points="18,100 132,100 75,62" fill="#1f4fb4"/>
+            <polygon points="0,12 0,88 57,50" fill="#1f4fb4"/>
+            <polygon points="150,12 150,88 93,50" fill="#1f4fb4"/>
+            <rect class="edge" width="150" height="100"/>
+            <text class="flag-letter" x="176" y="52">M</text>
+            <text class="flag-word" x="178" y="76">MIKE</text>
+          </g></g>
+          <g transform="translate(60 330)"><g class="flag">
+            <rect width="75" height="100" fill="#fff"/>
+            <polygon points="75,0 150,0 110,50 150,100 75,100" fill="#1f4fb4"/>
+            <polygon class="edge" points="0,0 150,0 110,50 150,100 0,100"/>
+            <text class="flag-letter" x="176" y="52">A</text>
+            <text class="flag-word" x="178" y="76">ALFA</text>
+          </g></g>
+          <g class="toggles">
+            <circle cx="60" cy="30" r="3.5"/><circle cx="60" cy="130" r="3.5"/>
+            <circle cx="60" cy="180" r="3.5"/><circle cx="60" cy="280" r="3.5"/>
+            <circle cx="60" cy="330" r="3.5"/><circle cx="60" cy="430" r="3.5"/>
+          </g>
+        </svg>
+      </figure>
     </div>
   </section>
 
-  <section class="services" id="about">
+  <section class="strip" aria-label="About our name">
+    <div class="wrap strip-inner">
+      <span class="strip-mark"><svg class="mark" viewBox="0 0 106 22" role="img" aria-label="ZMA in signal flags: Zulu, Mike, Alfa"><g stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="1,1 31,1 16,11" fill="#f2c12e" stroke="none"/><polygon points="31,1 31,21 16,11" fill="#1f4fb4" stroke="none"/><polygon points="1,21 31,21 16,11" fill="#cf3b2a" stroke="none"/><polygon points="1,1 1,21 16,11" fill="#0e1116" stroke="none"/><rect x="1" y="1" width="30" height="20" fill="none"/><rect x="38" y="1" width="30" height="20" fill="#fff" stroke="none"/><polygon points="41.6,1 64.4,1 53,8.6" fill="#1f4fb4" stroke="none"/><polygon points="41.6,21 64.4,21 53,13.4" fill="#1f4fb4" stroke="none"/><polygon points="38,3.4 38,18.6 49.4,11" fill="#1f4fb4" stroke="none"/><polygon points="68,3.4 68,18.6 56.6,11" fill="#1f4fb4" stroke="none"/><rect x="38" y="1" width="30" height="20" fill="none"/><rect x="75" y="1" width="15" height="20" fill="#fff" stroke="none"/><polygon points="90,1 105,1 97,11 105,21 90,21" fill="#1f4fb4" stroke="none"/><polygon points="75,1 105,1 97,11 105,21 75,21" fill="none"/></g></svg>
+</span>
+      <p>Our name, spelt in the flag alphabet ships use to speak to one another across open water.</p>
+    </div>
+  </section>
+
+  <section class="about" id="about">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="label">About ZMA</span>
+        <span class="label">01 — About ZMA</span>
         <h2>An export consultancy that works alongside you.</h2>
       </div>
-      <div class="svc-list">
-        <div class="svc reveal">
-          <span class="n">01</span>
+      <div class="pillars">
+        <div class="pillar reveal">
+          <span class="num">01</span>
           <h3>Advice</h3>
           <p>Practical guidance shaped around your business.</p>
         </div>
-        <div class="svc reveal">
-          <span class="n">02</span>
+        <div class="pillar reveal">
+          <span class="num">02</span>
           <h3>Planning</h3>
           <p>A clear way forward that fits your goals.</p>
         </div>
-        <div class="svc reveal">
-          <span class="n">03</span>
+        <div class="pillar reveal">
+          <span class="num">03</span>
           <h3>Support</h3>
           <p>Someone in your corner at every step.</p>
         </div>
@@ -67,44 +115,44 @@
     </div>
   </section>
 
-  <section class="route" id="approach">
+  <section class="voyage" id="approach">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="label">Our approach</span>
+        <span class="label">02 — Our approach</span>
         <h2>Simple from the first conversation.</h2>
       </div>
-      <div class="route-track">
-        <div class="stop reveal">
+      <ol class="legs">
+        <li class="leg reveal">
           <span class="label">Step 01</span>
           <h3>Talk</h3>
           <p>Tell us about your business and where you want to go.</p>
-        </div>
-        <div class="stop reveal">
+        </li>
+        <li class="leg reveal">
           <span class="label">Step 02</span>
           <h3>Plan</h3>
           <p>We send a written quote. Nothing is charged until you accept it.</p>
-        </div>
-        <div class="stop reveal">
+        </li>
+        <li class="leg reveal">
           <span class="label">Step 03</span>
           <h3>Grow</h3>
           <p>We stay with you as you take it forward.</p>
-        </div>
-      </div>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <section class="band" id="fees">
-    <div class="wrap">
+  <section class="fees" id="fees">
+    <div class="wrap fees-grid">
       <div class="reveal">
-        <span class="label">Fees &amp; payment</span>
+        <span class="label">03 — Fees &amp; payment</span>
         <h2>Clear fees, agreed up front.</h2>
         <p>Every engagement starts with a written quote that sets out the scope, the fee and the currency. You only pay what you have agreed to. Card payments are handled by a secure payment provider — we never see or store your full card details.</p>
-        <a class="btn btn-gold" href="refunds.html">
+        <a class="btn btn-signal" href="refunds.html">
           Refund &amp; cancellation policy
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
       </div>
-      <ul class="reveal">
+      <ul class="terms-list reveal">
         <li><span>01</span>Written quote before any work or payment</li>
         <li><span>02</span>Secure card payments through a trusted payment provider</li>
         <li><span>03</span>Questions about a charge answered within 2 business days</li>
@@ -114,15 +162,15 @@
   </section>
 
   <section class="contact" id="contact">
-    <div class="wrap">
+    <div class="wrap contact-grid">
       <div class="reveal">
-        <span class="label">Get in touch</span>
+        <span class="label">04 — Get in touch</span>
         <h2>Let's talk.</h2>
       </div>
       <div class="contact-box reveal">
         <p>Send us a short message about your business and we'll get back to you. Questions about a payment or a refund go to the same address.</p>
         <a class="contact-mail" href="mailto:support@zma.app">support@zma.app</a>
-        <dl class="contact-facts">
+        <dl class="facts">
           <dt>Head office</dt><dd>8 The Green, Suite 4000, Dover, DE 19901, USA</dd>
         </dl>
         <a class="btn btn-dark" href="mailto:support@zma.app?subject=Enquiry">Email us</a>
@@ -131,11 +179,13 @@
   </section>
 </main>
 
-<footer>
+<footer class="foot">
+  <div class="signal-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <a class="brand" href="index.html" aria-label="ZMA home"><img src="img/zma-logo.png" alt="ZMA Import Export Consulting" width="137" height="50"></a>
+        <a class="brand" href="index.html" aria-label="ZMA home"><svg class="mark" viewBox="0 0 106 22" role="img" aria-label="ZMA in signal flags: Zulu, Mike, Alfa"><g stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="1,1 31,1 16,11" fill="#f2c12e" stroke="none"/><polygon points="31,1 31,21 16,11" fill="#1f4fb4" stroke="none"/><polygon points="1,21 31,21 16,11" fill="#cf3b2a" stroke="none"/><polygon points="1,1 1,21 16,11" fill="#0e1116" stroke="none"/><rect x="1" y="1" width="30" height="20" fill="none"/><rect x="38" y="1" width="30" height="20" fill="#fff" stroke="none"/><polygon points="41.6,1 64.4,1 53,8.6" fill="#1f4fb4" stroke="none"/><polygon points="41.6,21 64.4,21 53,13.4" fill="#1f4fb4" stroke="none"/><polygon points="38,3.4 38,18.6 49.4,11" fill="#1f4fb4" stroke="none"/><polygon points="68,3.4 68,18.6 56.6,11" fill="#1f4fb4" stroke="none"/><rect x="38" y="1" width="30" height="20" fill="none"/><rect x="75" y="1" width="15" height="20" fill="#fff" stroke="none"/><polygon points="90,1 105,1 97,11 105,21 90,21" fill="#1f4fb4" stroke="none"/><polygon points="75,1 105,1 97,11 105,21 75,21" fill="none"/></g></svg>
+<span class="word">ZMA</span></a>
         <p>ZMA is a trading name of CORPCIO Global LLC, a limited liability company registered in Delaware, USA.<br>8 The Green, Suite 4000, Dover, DE 19901, USA</p>
       </div>
       <div>

@@ -69,7 +69,7 @@ for (const entry of fs.readdirSync(src, { withFileTypes: true }).filter(e => e.i
   fs.writeFileSync(path.join(dist, entry.name), render(fs.readFileSync(path.join(src, entry.name), 'utf8')));
 }
 copyDir(path.join(src, 'assets'), path.join(dist, 'assets'));
-copyDir(path.join(src, 'img'), path.join(dist, 'img'));
+if (fs.existsSync(path.join(src, 'img'))) copyDir(path.join(src, 'img'), path.join(dist, 'img'));
 
 if (missing.size) {
   console.warn(`Still to fill in site.config.json: ${[...missing].join(', ')}`);
