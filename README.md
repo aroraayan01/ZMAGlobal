@@ -20,4 +20,8 @@ Edit pages in `src/`, never in `dist/` (it is wiped on every build). `{{key}}` i
 
 ## Identity
 
-The brand is "ZMA" spelt in the International Code of Signals: Z (Zulu: yellow top, blue fly, red bottom, black hoist), M (Mike: blue with a white saltire) and A (Alfa: white and blue swallowtail). The logo is `src/partials/mark.html` (inline SVG, so no image files); the favicon is the Zulu flag. The palette comes from the flags (see the `:root` colours in `site.css`). Type is Archivo (variable, wide "expanded" cuts for display) with IBM Plex Mono for labels, both self-hosted.
+Logo: the Z is drawn as a route from an origin (square) to a destination (yellow dot); `src/partials/mark.html`, favicon in `src/assets/icon.svg`. Colours: white and cool grey, petrol blue, crane yellow. Type: Big Shoulders Display for headlines, Schibsted Grotesk for text, both self-hosted.
+
+## Tools on the home page
+
+All in `src/assets/site.js`, all client-side: landed cost calculator, Incoterms® 2020 explorer (simplified seller/buyer cost split and risk point for all 11 rules) and readiness check. The container codes in the hero use valid ISO 6346 check digits.
