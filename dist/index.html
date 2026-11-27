@@ -9,8 +9,8 @@
 <link rel="preload" href="assets/fonts/Schibsted-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 
-<title>ZMA | Global buyers and export consultancy</title>
-<meta name="description" content="ZMA finds buyers for your products around the world and helps with the rest of exporting: markets, pricing, paperwork and support.">
+<title>ZMA | Find global buyers</title>
+<meta name="description" content="ZMA shows you which companies around the world already import products like yours.">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -20,7 +20,6 @@
     <nav class="nav" aria-label="Main">
       <a href="index.html#buyers">Global buyers</a>
       <a href="index.html#tools">Free tools</a>
-      <a href="index.html#how">How it works</a>
       <a href="index.html#faq">FAQ</a>
       <a class="btn btn-line btn-login" href="https://zma.app/login">Log in</a>
       <a class="btn btn-yellow" href="index.html#contact">Talk to us</a>
@@ -33,9 +32,9 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="kicker">Global buyers and export consultancy</p>
+        <p class="kicker">Global buyers</p>
         <h1>Take your products further.</h1>
-        <p class="lede">ZMA finds buyers for your products around the world, and helps with everything around it: choosing markets, pricing, paperwork, and keeping things moving after the first order.</p>
+        <p class="lede">ZMA shows you which companies around the world already import products like yours: who they are, what they buy, and where they buy it from.</p>
         <div class="hero-actions">
           <a class="btn btn-yellow" href="#buyers">Find buyers for your product</a>
           <a class="btn btn-ghost" href="#tools">Try the free tools</a>
@@ -84,12 +83,12 @@
     <div class="wrap buyers-grid">
       <div>
         <h2>Find buyers anywhere in the world.</h2>
-        <p class="buyers-lede">Most of exporting comes down to one question: who will actually buy this? We find companies abroad that already import products like yours, show you what they buy and how often, and help you get in front of them.</p>
+        <p class="buyers-lede">Most of exporting comes down to one question: who will actually buy this? We find companies abroad that already import products like yours, and show you what they buy and how often.</p>
         <ul class="get">
-          <li>A shortlist of active importers in the countries you choose</li>
-          <li>What each one imports, where from, and roughly how often</li>
-          <li>Contact details wherever we can find them</li>
-          <li>Help with the first approach, if you want it</li>
+          <li>Active importers in the countries you choose</li>
+          <li>What each one imports</li>
+          <li>Where they buy it from</li>
+          <li>Roughly how often they buy</li>
         </ul>
         <ol class="mini-steps">
           <li><strong>You tell us the product</strong> and where you'd like to sell it.</li>
@@ -111,35 +110,8 @@
         </label>
         <p class="err" hidden>Tell us what you sell first.</p>
         <button class="btn btn-dark" type="submit">Continue</button>
-        <p class="hint">Next you'll add your name and email. Quotes are free and fixed-fee.</p>
+        <p class="hint">Next you'll add your name and email.</p>
       </form>
-    </div>
-  </section>
-
-  <section class="services" id="services">
-    <div class="wrap">
-      <div class="services-head">
-        <h2>What we help with</h2>
-        <p>Buyers are where it starts, but exporting has plenty of other moving parts. We can help with those too, for one project or for as long as you need us.</p>
-      </div>
-      <div class="svc-grid">
-        <article class="svc">
-          <h3>Global buyers</h3>
-          <p>Companies abroad that already import what you make, and how to reach them.</p>
-        </article>
-        <article class="svc">
-          <h3>Picking a market</h3>
-          <p>Where your product, pricing and capacity give you a real chance, and where they don't.</p>
-        </article>
-        <article class="svc">
-          <h3>Pricing and paperwork</h3>
-          <p>Landed cost, terms of sale, documents and product rules, sorted before the first order lands.</p>
-        </article>
-        <article class="svc">
-          <h3>Ongoing support</h3>
-          <p>Someone to call when an order goes sideways, and help with the next market.</p>
-        </article>
-      </div>
     </div>
   </section>
 
@@ -147,13 +119,12 @@
     <div class="wrap">
       <div class="tools-head">
         <h2>Free export tools</h2>
-        <p>Three things worth working out before you ship anything abroad. No sign-up, and nothing you type leaves your browser.</p>
+        <p>Two things worth working out before you ship anything abroad. No sign-up, and nothing you type leaves your browser.</p>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Export tools">
         <button class="tab" role="tab" id="tab-cost" aria-controls="panel-cost" aria-selected="true">Landed cost calculator</button>
         <button class="tab" role="tab" id="tab-inco" aria-controls="panel-inco" aria-selected="false" tabindex="-1">Incoterms® explorer</button>
-        <button class="tab" role="tab" id="tab-ready" aria-controls="panel-ready" aria-selected="false" tabindex="-1">Readiness check</button>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-cost" aria-labelledby="tab-cost">
@@ -245,81 +216,6 @@
         <p class="out-note">A simplified view of the ICC Incoterms® 2020 rules. Some costs, like unloading and terminal charges, depend on the carriage contract and the named place, so check the full rules before you agree terms.</p>
       </div>
 
-      <div class="panel" role="tabpanel" id="panel-ready" aria-labelledby="tab-ready" hidden>
-        <p class="panel-intro">Six questions for a rough idea of how ready you are to export and what to look at first.</p>
-        <form class="quiz" id="readiness" novalidate>
-          <fieldset>
-            <legend>Have you sold outside your home country before?</legend>
-            <label><input type="radio" name="q1" value="0"> Not yet</label>
-            <label><input type="radio" name="q1" value="1"> Now and then</label>
-            <label><input type="radio" name="q1" value="2"> Regularly</label>
-          </fieldset>
-          <fieldset>
-            <legend>Do you know which country you'd sell to first?</legend>
-            <label><input type="radio" name="q2" value="0"> Not yet</label>
-            <label><input type="radio" name="q2" value="1"> We have a shortlist</label>
-            <label><input type="radio" name="q2" value="2"> Yes, we've decided</label>
-          </fieldset>
-          <fieldset>
-            <legend>Have you worked out export prices, including shipping and duties?</legend>
-            <label><input type="radio" name="q3" value="0"> No</label>
-            <label><input type="radio" name="q3" value="1"> Roughly</label>
-            <label><input type="radio" name="q3" value="2"> Yes, in detail</label>
-          </fieldset>
-          <fieldset>
-            <legend>Do you know which documents and product rules apply abroad?</legend>
-            <label><input type="radio" name="q4" value="0"> No idea yet</label>
-            <label><input type="radio" name="q4" value="1"> Partly</label>
-            <label><input type="radio" name="q4" value="2"> Yes</label>
-          </fieldset>
-          <fieldset>
-            <legend>Could you fulfil a bigger order than you do today?</legend>
-            <label><input type="radio" name="q5" value="0"> Not sure</label>
-            <label><input type="radio" name="q5" value="1"> With some notice</label>
-            <label><input type="radio" name="q5" value="2"> Yes</label>
-          </fieldset>
-          <fieldset>
-            <legend>Who would look after exporting day to day?</legend>
-            <label><input type="radio" name="q6" value="0"> Nobody yet</label>
-            <label><input type="radio" name="q6" value="1"> Someone, part-time</label>
-            <label><input type="radio" name="q6" value="2"> Someone full-time</label>
-          </fieldset>
-          <p class="quiz-err" hidden>Please answer all six questions.</p>
-          <button class="btn btn-dark" type="submit">Show my result</button>
-
-          <div class="result" id="readiness-result" hidden aria-live="polite">
-            <div class="result-head">
-              <div class="score"><span id="score-num">0</span><small>out of 12</small></div>
-              <div>
-                <p class="result-stage" id="score-stage">Stage</p>
-                <h3 id="score-title">Result</h3>
-              </div>
-            </div>
-            <div class="meter" aria-hidden="true"><i id="score-bar"></i></div>
-            <p id="score-text"></p>
-            <div id="score-gaps"></div>
-            <div class="result-actions">
-              <a class="btn btn-dark" id="score-plan" href="#contact">Talk to us about this</a>
-              <button class="btn btn-line" type="button" id="score-reset">Start again</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <section class="how" id="how">
-    <div class="wrap">
-      <div class="how-head">
-        <h2>How it works</h2>
-        <p>Every job is quoted in writing with a fixed fee, and you pay nothing until you've said yes. Cancel before we start and you get your money back.</p>
-      </div>
-      <ol class="steps">
-        <li><strong>Tell us what you sell.</strong> No charge for the first conversation.</li>
-        <li><strong>Get a written quote.</strong> Scope and fixed fee, nothing charged until you accept.</li>
-        <li><strong>We get to work.</strong> You always know what's happening next.</li>
-        <li><strong>Stay on if you like.</strong> Or stop when the job's done.</li>
-      </ol>
     </div>
   </section>
 
@@ -329,27 +225,27 @@
       <div class="faq-list">
         <details>
           <summary>How much does it cost?</summary>
-          <p>It depends on what you need, so we quote each job in writing with a fixed fee. You don't pay anything until you've accepted the quote.</p>
+          <p>It depends on the product and how many countries you want covered. Tell us what you need and we'll send a price. You don't pay anything until you've agreed to it.</p>
         </details>
         <details>
-          <summary>Can you guarantee we'll get orders?</summary>
-          <p>No. Whether a market works out depends on buyers, competitors and authorities that nobody controls, and we'd be wary of anyone who promises otherwise. What we can promise is careful work and advice you can actually use.</p>
+          <summary>Can you guarantee they'll buy from us?</summary>
+          <p>No. We can show you who is importing products like yours. Whether they buy from you depends on your product, your price and them.</p>
         </details>
         <details>
-          <summary>Do you ship the goods or deal with customs for us?</summary>
-          <p>Not usually. We're consultants, so unless your quote says otherwise we don't take ownership of goods or act as your freight forwarder or customs broker. We help you prepare and work alongside the people who do.</p>
+          <summary>Do you ship goods or deal with customs?</summary>
+          <p>No. We don't handle goods, shipping or customs.</p>
         </details>
         <details>
           <summary>What if we change our minds?</summary>
-          <p>If you cancel before we start, you get a full refund. After that you pay for the work done so far. Monthly support can be cancelled at any time and stops at the end of the month you've paid for. Our <a href="refunds.html">refund and cancellation policy</a> has the details.</p>
+          <p>If you cancel before we start on your order, you get a full refund. Our <a href="refunds.html">refund and cancellation policy</a> has the details.</p>
         </details>
         <details>
           <summary>Are the tools on this page advice?</summary>
-          <p>No, they're rough guides to help you think things through. Real duty rates, documents and contract terms depend on your product and the countries involved, so check them properly (or ask us) before you rely on them.</p>
+          <p>No, they're rough guides. Real duty rates, documents and contract terms depend on your product and the countries involved, so check them properly before you rely on them.</p>
         </details>
         <details>
           <summary>What happens to the information we give you?</summary>
-          <p>We use it to advise you and run the work, keep it confidential, and never sell it. This site doesn't use tracking or advertising cookies. See our <a href="privacy.html">privacy policy</a>.</p>
+          <p>We use it to handle your enquiry and order, keep it confidential, and never sell it. This site doesn't use tracking or advertising cookies. See our <a href="privacy.html">privacy policy</a>.</p>
         </details>
       </div>
     </div>
@@ -359,7 +255,7 @@
     <div class="wrap contact-grid">
       <div>
         <h2>Tell us what you're selling.</h2>
-        <p class="contact-lede">A few lines is plenty. We'll reply with how we'd approach it and, if it makes sense, a quote.</p>
+        <p class="contact-lede">Tell us the product and the countries you're interested in, and we'll come back with a price.</p>
         <p class="contact-direct">Or email <a href="mailto:support@zma.app">support@zma.app</a></p>
         <p class="contact-addr">CORPCIO Global LLC<br>8 The Green, Suite 4000, Dover, DE 19901, USA</p>
       </div>
@@ -379,24 +275,12 @@
         <label>What do you sell?
           <input name="product" placeholder="Furniture, spices, machine parts…">
         </label>
-        <div class="row">
-          <label>Where would you like to sell it?
-            <input name="markets" placeholder="If you know already">
-          </label>
-          <label>Interested in
-            <select name="plan">
-              <option>Not sure yet</option>
-              <option>Global buyers</option>
-              <option>Picking a market</option>
-              <option>Pricing and paperwork</option>
-              <option>Ongoing support</option>
-            </select>
-          </label>
-        </div>
+        <label>Where would you like to sell it?
+          <input name="markets" placeholder="If you know already">
+        </label>
         <label>Anything else we should know? <small>Optional</small>
           <textarea name="message"></textarea>
         </label>
-        <input type="hidden" name="readiness">
         <p class="err" hidden>Please add your name and a valid email address.</p>
         <div><button class="btn btn-dark" type="submit">Write the email</button></div>
         <p class="hint">This opens an email to support@zma.app in your mail app with your details filled in. Nothing is sent until you hit send.</p>

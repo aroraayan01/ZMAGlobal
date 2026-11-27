@@ -24,4 +24,4 @@ Logo: the Z is drawn as a route from an origin (square) to a destination (yellow
 
 ## Tools on the home page
 
-All in `src/assets/site.js`, all client-side: landed cost calculator, Incoterms® 2020 explorer (simplified seller/buyer cost split and risk point for all 11 rules) and readiness check. The container codes in the hero use valid ISO 6346 check digits.
+All in `src/assets/site.js`, all client-side: landed cost calculator and Incoterms® 2020 explorer (simplified seller/buyer cost split and risk point for all 11 rules). The container codes in the hero use valid ISO 6346 check digits.
