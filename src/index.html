@@ -77,21 +77,12 @@
         </ol>
       </div>
 
-      <form class="buyer-form" id="buyer-request" novalidate>
+      <div class="buyer-card">
         <h3>Request a buyer shortlist</h3>
-        <label>What do you sell?
-          <input name="product" placeholder="Basmati rice, cotton towels, brake pads…" required>
-        </label>
-        <label>HS code <small>Optional. The customs code for your product, if you know it.</small>
-          <input name="hs" placeholder="e.g. 100630" inputmode="numeric">
-        </label>
-        <label>Which countries interest you?
-          <input name="markets" placeholder="UAE, Germany, USA… or leave blank and we'll suggest some">
-        </label>
-        <p class="err" hidden>Tell us what you sell first.</p>
-        <button class="btn btn-dark" type="submit">Continue</button>
-        <p class="hint">Next you'll add your name and email.</p>
-      </form>
+        <p>Send us the product (and its HS code, if you know it) and the countries you're interested in.</p>
+        <a class="card-line" href="mailto:{{email}}?subject=Buyer%20shortlist"><span>Email</span>{{email}}</a>
+        <a class="card-line" href="tel:{{phoneTel}}"><span>Phone</span>{{phone}}</a>
+      </div>
     </div>
   </section>
 
@@ -236,35 +227,13 @@
       <div>
         <h2>Tell us what you're selling.</h2>
         <p class="contact-lede">Tell us the product and the countries you're interested in, and we'll come back with a price.</p>
-        <p class="contact-direct">Or email <a href="mailto:{{email}}">{{email}}</a></p>
-        <p class="contact-addr">{{legalName}}<br>{{registeredAddress}}</p>
       </div>
 
-      <form class="form enquiry" id="enquiry" data-to="{{email}}" novalidate>
-        <div class="row">
-          <label>Your name
-            <input name="name" autocomplete="name" required>
-          </label>
-          <label>Company
-            <input name="company" autocomplete="organization">
-          </label>
-        </div>
-        <label>Email
-          <input name="email" type="email" autocomplete="email" required>
-        </label>
-        <label>What do you sell?
-          <input name="product" placeholder="Furniture, spices, machine parts…">
-        </label>
-        <label>Where would you like to sell it?
-          <input name="markets" placeholder="If you know already">
-        </label>
-        <label>Anything else we should know? <small>Optional</small>
-          <textarea name="message"></textarea>
-        </label>
-        <p class="err" hidden>Please add your name and a valid email address.</p>
-        <div><button class="btn btn-dark" type="submit">Write the email</button></div>
-        <p class="hint">This opens an email to {{email}} in your mail app with your details filled in. Nothing is sent until you hit send.</p>
-      </form>
+      <div class="contact-card">
+        <a class="card-line" href="mailto:{{email}}"><span>Email</span>{{email}}</a>
+        <a class="card-line" href="tel:{{phoneTel}}"><span>Phone</span>{{phone}}</a>
+        <p class="card-line"><span>Head office</span>{{legalName}}<br>{{registeredAddress}}</p>
+      </div>
     </div>
   </section>
 </main>

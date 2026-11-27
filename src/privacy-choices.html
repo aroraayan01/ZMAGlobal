@@ -37,12 +37,12 @@
         <div class="choice">
           <div class="status" id="gpc-status">Checking your browser for Global Privacy Control…</div>
           <p>We do not sell personal information, and we do not share it for cross-context behavioural advertising or use it for targeted advertising. That applies to everyone automatically, so you don't need to do anything.</p>
-          <p>We treat a <a href="https://globalprivacycontrol.org/" rel="noopener">Global Privacy Control</a> signal from your browser as a valid opt-out request. If you would also like a written record of your opt-out, use the form below and choose “Opt out of sale or sharing”.</p>
+          <p>We treat a <a href="https://globalprivacycontrol.org/" rel="noopener">Global Privacy Control</a> signal from your browser as a valid opt-out request. If you would also like a written record of your opt-out, contact us as described below.</p>
         </div>
 
         <h2 id="marketing">Marketing emails</h2>
         <div class="choice">
-          <p>You can stop marketing emails at any time by using the unsubscribe link in any marketing email, or by choosing “Stop marketing emails” in the form below. We will act on it within 10 business days or sooner where the law requires. We will still send you messages you need about an engagement or a payment.</p>
+          <p>You can stop marketing emails at any time by using the unsubscribe link in any marketing email, or by contacting us as described below. We will act on it within 10 business days or sooner where the law requires. We will still send you messages you need about an engagement or a payment.</p>
         </div>
 
         <h2 id="cookies">Cookies</h2>
@@ -51,40 +51,14 @@
         </div>
 
         <h2 id="request">Make a privacy request</h2>
-        <p>Use this form to opt out, or to access, correct, delete or get a copy of your personal information. It opens a pre-filled email in your email app, addressed to <a href="mailto:{{email}}">{{email}}</a>. Nothing is sent until you press send. If you prefer, you can simply email us directly.</p>
-
-        <form class="form" id="privacy-request" data-to="{{email}}" novalidate>
-          <label>What would you like to do?
-            <select name="type">
-              <option value="optout">Opt out of sale or sharing</option>
-              <option value="marketing">Stop marketing emails</option>
-              <option value="access">Access my personal information / get a copy</option>
-              <option value="correct">Correct my personal information</option>
-              <option value="delete">Delete my personal information</option>
-              <option value="withdraw">Withdraw my consent</option>
-              <option value="other">Something else / make a complaint</option>
-            </select>
-          </label>
-          <div class="row">
-            <label>Full name
-              <input name="name" autocomplete="name" required>
-            </label>
-            <label>Email address <small>The one you used with us</small>
-              <input name="email" type="email" autocomplete="email" required>
-            </label>
-          </div>
-          <label>Country, and state if in the US <small>Optional. Helps us apply the right law.</small>
-            <input name="region" autocomplete="country-name">
-          </label>
-          <label>Details <small>Optional. For example, what should be corrected.</small>
-            <textarea name="details"></textarea>
-          </label>
-          <label class="check"><input type="checkbox" name="agent"> I am an authorised agent making this request for someone else.</label>
-          <label class="check"><input type="checkbox" name="confirm" required> I confirm this information is accurate and that I am the person it concerns, or their authorised agent.</label>
-          <p class="err" hidden>Please enter your name and a valid email address, and tick the confirmation box.</p>
-          <div><button class="btn btn-dark" type="submit">Prepare my request email</button></div>
-          <p class="hint">Please don't include card numbers or other sensitive information in your request.</p>
-        </form>
+        <p>To opt out, or to access, correct, delete or get a copy of your personal information, email us at <a href="mailto:{{email}}?subject=Privacy%20request">{{email}}</a> or call <a href="tel:{{phoneTel}}">{{phone}}</a>. Please tell us:</p>
+        <ul>
+          <li>what you would like us to do;</li>
+          <li>your full name and the email address you used with us;</li>
+          <li>your country, and your state if you live in the US;</li>
+          <li>whether you are an authorised agent making the request for someone else.</li>
+        </ul>
+        <p>Please don't include card numbers or other sensitive information in your request.</p>
 
         <h2 id="next">What happens next</h2>
         <ul>
