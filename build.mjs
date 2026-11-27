@@ -14,6 +14,8 @@ const config = JSON.parse(fs.readFileSync(path.join(root, 'site.config.json'), '
 const strict = process.argv.includes('--strict');
 // Derived: a dialable form of the phone number for tel: links.
 config.phoneTel = String(config.phone || '').replace(/[^\d+]/g, '');
+// WhatsApp uses the same number, digits only, for wa.me links.
+config.waNumber = config.phoneTel.replace(/^\+/, '');
 
 const labels = {
   legalName: 'Registered company name',
@@ -35,7 +37,7 @@ function value(key, inAttr) {
   if (!(key in config)) throw new Error(`Unknown token {{${key}}}`);
   const v = String(config[key] ?? '').trim();
   if (v) return escape(v);
-  if (key === 'phoneTel') key = 'phone';
+  if (key === 'phoneTel' || key === 'waNumber') key = 'phone';
   missing.add(key);
   const label = labels[key] || key;
   return inAttr ? `TODO-${key}` : `<mark class="fill">[${label}]</mark>`;

@@ -239,6 +239,8 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 .price-card li { position: relative; padding: 10px 0 10px 30px; font-size: 16.5px; border-top: 1px solid rgba(255,255,255,.15); }
 .price-card li::before { content: ""; position: absolute; left: 3px; top: 17px; width: 12px; height: 7px; border-left: 3px solid var(--yellow); border-bottom: 3px solid var(--yellow); transform: rotate(-45deg); }
 .price-card .btn { width: 100%; padding: 16px 22px; font-size: 17px; }
+.price-activation { margin: 16px 0 0; padding: 10px 12px; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--yellow); border-radius: 6px; }
+.contact-note { display: inline-block; margin: 6px 0 0; padding: 10px 14px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--yellow); border-radius: 6px; }
 .price-note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #a9c6cc; }
 
 /* faq */
