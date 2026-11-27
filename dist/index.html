@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d3b45">
-<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="preload" href="assets/fonts/BigShoulders-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Schibsted-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
@@ -16,13 +16,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="ZMA home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9H32L8 31H32" fill="none" stroke="currentColor" stroke-width="5"/><rect x="2.5" y="3.5" width="11" height="11" fill="currentColor"/><circle cx="32" cy="31" r="6" fill="#ffd23f" stroke="currentColor" stroke-width="2.5"/></svg>
-<span class="word">ZMA</span></a>
+    <a class="brand" href="index.html"><img src="img/zma-logo.png" alt="ZMA Import Export Consulting" width="137" height="50"></a>
     <nav class="nav" aria-label="Main">
       <a href="index.html#buyers">Global buyers</a>
       <a href="index.html#tools">Free tools</a>
-      <a href="index.html#plans">Plans</a>
+      <a href="index.html#how">How it works</a>
       <a href="index.html#faq">FAQ</a>
+      <a class="btn btn-line btn-login" href="https://zma.app/login">Log in</a>
       <a class="btn btn-yellow" href="index.html#contact">Talk to us</a>
     </nav>
   </div>
@@ -246,7 +246,7 @@
       </div>
 
       <div class="panel" role="tabpanel" id="panel-ready" aria-labelledby="tab-ready" hidden>
-        <p class="panel-intro">Six questions for a rough idea of how ready you are to export, what to look at first, and which way of working with us fits.</p>
+        <p class="panel-intro">Six questions for a rough idea of how ready you are to export and what to look at first.</p>
         <form class="quiz" id="readiness" novalidate>
           <fieldset>
             <legend>Have you sold outside your home country before?</legend>
@@ -299,7 +299,7 @@
             <p id="score-text"></p>
             <div id="score-gaps"></div>
             <div class="result-actions">
-              <a class="btn btn-dark" id="score-plan" href="#contact">Ask about this option</a>
+              <a class="btn btn-dark" id="score-plan" href="#contact">Talk to us about this</a>
               <button class="btn btn-line" type="button" id="score-reset">Start again</button>
             </div>
           </div>
@@ -308,58 +308,17 @@
     </div>
   </section>
 
-  <section class="plans" id="plans">
+  <section class="how" id="how">
     <div class="wrap">
-      <div class="plans-head">
-        <h2>Ways to work with us</h2>
+      <div class="how-head">
+        <h2>How it works</h2>
         <p>Every job is quoted in writing with a fixed fee, and you pay nothing until you've said yes. Cancel before we start and you get your money back.</p>
-      </div>
-      <div class="plan-grid">
-        <article class="plan">
-          <p class="plan-for">New to exporting</p>
-          <h3>Export Review</h3>
-          <p>Where should you sell first, and what needs to be in place before you do?</p>
-          <ul>
-            <li>A look at your product, prices and capacity</li>
-            <li>A shortlist of markets worth a closer look</li>
-            <li>The gaps to fix, most important first</li>
-            <li>A written plan you can act on</li>
-          </ul>
-          <p class="plan-price">One-off, fixed fee</p>
-          <a class="btn btn-line" href="#contact" data-plan="Export Review">Ask about the Review</a>
-        </article>
-        <article class="plan plan-mid">
-          <p class="plan-for">Want new customers abroad</p>
-          <h3>Global Buyers</h3>
-          <p>A shortlist of real buyers for your product in the countries you choose, and help reaching them.</p>
-          <ul>
-            <li>Active importers of products like yours</li>
-            <li>What they buy, where from, and how often</li>
-            <li>Contact details where available</li>
-            <li>Help with the first approach</li>
-          </ul>
-          <p class="plan-price">One-off or monthly, fixed fee</p>
-          <a class="btn btn-yellow" href="#contact" data-plan="Global Buyers">Ask about Global Buyers</a>
-        </article>
-        <article class="plan">
-          <p class="plan-for">Already exporting</p>
-          <h3>Export Desk</h3>
-          <p>A part-time export department, there as orders come in and new markets open up.</p>
-          <ul>
-            <li>People to call with export questions</li>
-            <li>Help with new orders and problems</li>
-            <li>A regular look at what's working</li>
-            <li>Cancel any time, from the end of the month</li>
-          </ul>
-          <p class="plan-price">Monthly, fixed fee</p>
-          <a class="btn btn-line" href="#contact" data-plan="Export Desk">Ask about the Desk</a>
-        </article>
       </div>
       <ol class="steps">
         <li><strong>Tell us what you sell.</strong> No charge for the first conversation.</li>
         <li><strong>Get a written quote.</strong> Scope and fixed fee, nothing charged until you accept.</li>
         <li><strong>We get to work.</strong> You always know what's happening next.</li>
-        <li><strong>Stay on if you like.</strong> Or stop when the project's done.</li>
+        <li><strong>Stay on if you like.</strong> Or stop when the job's done.</li>
       </ol>
     </div>
   </section>
@@ -427,9 +386,10 @@
           <label>Interested in
             <select name="plan">
               <option>Not sure yet</option>
-              <option>Global Buyers</option>
-              <option>Export Review</option>
-              <option>Export Desk</option>
+              <option>Global buyers</option>
+              <option>Picking a market</option>
+              <option>Pricing and paperwork</option>
+              <option>Ongoing support</option>
             </select>
           </label>
         </div>
@@ -449,14 +409,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <a class="brand" href="index.html" aria-label="ZMA home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9H32L8 31H32" fill="none" stroke="currentColor" stroke-width="5"/><rect x="2.5" y="3.5" width="11" height="11" fill="currentColor"/><circle cx="32" cy="31" r="6" fill="#ffd23f" stroke="currentColor" stroke-width="2.5"/></svg>
-<span class="word">ZMA</span></a>
+        <a class="brand" href="index.html"><img src="img/zma-logo.png" alt="ZMA Import Export Consulting" width="137" height="50"></a>
         <p>ZMA is a trading name of CORPCIO Global LLC, a limited liability company registered in Delaware, USA.<br>8 The Green, Suite 4000, Dover, DE 19901, USA</p>
       </div>
       <div>
         <h4>Contact</h4>
         <ul>
           <li><a href="mailto:support@zma.app">support@zma.app</a></li>
+          <li><a href="https://zma.app/login">Client login</a></li>
         </ul>
       </div>
       <div>

@@ -103,11 +103,11 @@
       q6: ['Who owns it', 'Someone needs to be responsible for exporting day to day.']
     };
     var stages = [
-      { max: 4, stage: 'Early days', title: 'There\'s some groundwork to do first.', plan: 'Export Review',
+      { max: 4, stage: 'Early days', title: 'There\'s some groundwork to do first.', plan: 'Picking a market',
         text: 'Which is completely normal, and much better found out now than after the first order.' },
-      { max: 8, stage: 'Getting there', title: 'You\'ve got a decent start.', plan: 'Global Buyers',
+      { max: 8, stage: 'Getting there', title: 'You\'ve got a decent start.', plan: 'Global buyers',
         text: 'Some of the basics are in place. Sorting out the gaps below is usually what turns interest from abroad into actual orders.' },
-      { max: 12, stage: 'In good shape', title: 'You look ready to grow.', plan: 'Export Desk',
+      { max: 12, stage: 'In good shape', title: 'You look ready to grow.', plan: 'Global buyers',
         text: 'The basics are there. The next question is how to add markets without taking on a lot more work.' }
     ];
     var result = document.getElementById('readiness-result');
@@ -156,7 +156,7 @@
       g.appendChild(note);
 
       var planBtn = document.getElementById('score-plan');
-      planBtn.textContent = 'Ask about ' + s.plan;
+      planBtn.textContent = 'Talk to us about this';
       planBtn.onclick = function () {
         choosePlan(s.plan);
         if (enquiry) {
@@ -186,7 +186,7 @@
       var e = enquiry.elements;
       e.product.value = f.product.value.trim() + (f.hs.value.trim() ? ' (HS ' + f.hs.value.trim() + ')' : '');
       if (f.markets.value.trim()) e.markets.value = f.markets.value.trim();
-      choosePlan('Global Buyers');
+      choosePlan('Global buyers');
       if (!e.message.value.trim()) e.message.value = 'We would like a shortlist of buyers for this product.';
       document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'start' });
       setTimeout(function () { e.name.focus({ preventScroll: true }); }, 400);

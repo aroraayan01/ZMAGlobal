@@ -45,7 +45,7 @@ let css = read('assets/site.css')
   .replace(/url\("fonts\/([\w-]+\.woff2)"\)/g, (_, f) => `url("${dataUri(`assets/fonts/${f}`, 'font/woff2')}")`);
 css += '\n.page[hidden] { display: none !important; }\n';
 
-const icon = dataUri('assets/icon.svg', 'image/svg+xml');
+const icon = dataUri('assets/icon.png', 'image/png');
 const js = read('assets/site.js');
 
 const sections = pages.map(([file, id]) => {
@@ -95,7 +95,7 @@ const doc = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${homeTitle}</title>
 <meta name="description" content="${description}">
-<link rel="icon" type="image/svg+xml" href="${icon}">
+<link rel="icon" type="image/png" href="${icon}">
 <style>
 ${css}
 </style>
@@ -114,7 +114,7 @@ ${router}
 </script>
 </body>
 </html>
-`;
+`.replace(/src="img\/([\w.-]+\.png)"/g, (_, f) => `src="${dataUri(`img/${f}`, 'image/png')}"`);
 
 fs.writeFileSync(out, doc);
 console.log(`Wrote ${out} (${Math.round(doc.length / 1024)} KB)`);
