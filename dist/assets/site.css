@@ -97,7 +97,7 @@ section h2 { margin: 0 0 16px; font-family: var(--display); font-size: clamp(44p
 .svc h3 { margin: 0 0 8px; font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1; }
 .svc p { margin: 0; font-size: 16px; color: var(--ink-2); }
 
-/* global buyers */
+/* global plan */
 .buyers { background: var(--yellow); }
 .buyers-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: start; }
 .buyers h2 { max-width: 11em; }
@@ -229,8 +229,9 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 .price-card { position: relative; padding: 36px 34px 30px; color: var(--white); background: var(--petrol); border-radius: 14px; box-shadow: 0 30px 60px -30px rgba(12,18,20,.6); }
 .price-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: var(--yellow); border-radius: 14px 14px 0 0; }
 .price-name { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--yellow); }
-.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin: 26px 0 22px; }
-.price .from { font-size: 18px; font-weight: 700; color: #cfe0e3; }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; margin: 2px 0 22px; }
+.price-from { margin: 22px 0 0; font-size: 16px; font-weight: 700; letter-spacing: .02em; color: #cfe0e3; }
+.price .cur { font-family: var(--display); font-size: clamp(40px, 4.4vw, 56px); font-weight: 900; line-height: 1; color: var(--yellow); }
 .price .amt { font-family: var(--display); font-size: clamp(88px, 10vw, 128px); font-weight: 900; line-height: .9; color: var(--yellow); }
 .price .star { align-self: flex-start; margin-left: -6px; font-family: var(--display); font-size: 44px; font-weight: 900; line-height: 1; color: var(--yellow); }
 .price .per { font-size: 18px; font-weight: 700; color: #cfe0e3; }
