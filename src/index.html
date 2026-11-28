@@ -83,6 +83,7 @@
         <a class="card-line" href="mailto:{{email}}?subject=Shortlist%20request"><span>Email</span>{{email}}</a>
         <a class="card-line" href="tel:{{phoneTel}}"><span>Phone</span>{{phone}}</a>
         <a class="card-line" href="https://wa.me/{{waNumber}}" rel="noopener"><span>WhatsApp</span>Message us on WhatsApp</a>
+        <a class="btn btn-yellow card-btn" href="#contact" data-form-only hidden>Or use the enquiry form</a>
       </div>
     </div>
   </section>
@@ -251,15 +252,69 @@
     <div class="wrap contact-grid">
       <div>
         <h2>Book your subscription.</h2>
-        <p class="contact-lede">Tell us the product, whether you're buying or selling, and the countries you need. We'll confirm your price and get you started. Call, WhatsApp or email, whichever suits you.</p>
+        <p class="contact-lede">Tell us the product, whether you're buying or selling, and the countries you need. We'll confirm your price and get you started.</p>
         <p class="contact-note">Note: Subscription activation within 1–2 business days of payment confirmation.</p>
+        <ul class="contact-mini">
+          <li><a href="mailto:{{email}}">{{email}}</a></li>
+          <li><a href="tel:{{phoneTel}}">{{phone}}</a></li>
+          <li><a href="https://wa.me/{{waNumber}}" rel="noopener">WhatsApp us</a></li>
+        </ul>
       </div>
 
-      <div class="contact-card">
+      <div class="contact-card" id="form-fallback">
         <a class="card-line" href="mailto:{{email}}"><span>Email</span>{{email}}</a>
         <a class="card-line" href="tel:{{phoneTel}}"><span>Phone</span>{{phone}}</a>
         <a class="card-line" href="https://wa.me/{{waNumber}}" rel="noopener"><span>WhatsApp</span>Message us on WhatsApp</a>
         <p class="card-line"><span>Head office</span>{{legalName}}<br>{{registeredAddress}}</p>
+      </div>
+
+      <form class="form enquiry" id="enquiry" data-endpoint="{{formEndpoint}}" novalidate hidden>
+        <div class="row">
+          <label>Your name
+            <input name="name" autocomplete="name" maxlength="100" required>
+          </label>
+          <label>Company <small>Optional</small>
+            <input name="company" autocomplete="organization" maxlength="150">
+          </label>
+        </div>
+        <div class="row">
+          <label>Email
+            <input name="email" type="email" autocomplete="email" maxlength="200" required>
+          </label>
+          <label>Phone or WhatsApp <small>Optional</small>
+            <input name="phone" type="tel" autocomplete="tel" maxlength="40">
+          </label>
+        </div>
+        <label>What do you trade?
+          <input name="product" maxlength="200" placeholder="Cotton towels, brake pads, HS 630260…">
+        </label>
+        <div class="row">
+          <label>Looking for
+            <select name="side">
+              <option>Buyers</option>
+              <option>Suppliers</option>
+              <option>Both</option>
+            </select>
+          </label>
+          <label>Which countries? <small>Optional</small>
+            <input name="countries" maxlength="300" placeholder="UAE, Germany, USA…">
+          </label>
+        </div>
+        <label>Anything else? <small>Optional</small>
+          <textarea name="message" maxlength="3000"></textarea>
+        </label>
+        <div class="hp" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <input type="hidden" name="started">
+        <p class="err" role="alert" hidden></p>
+        <div><button class="btn btn-dark" type="submit">Send enquiry</button></div>
+        <p class="hint">We use what you send to reply to you. See our <a href="privacy.html">privacy policy</a>.</p>
+      </form>
+
+      <div class="form form-done" id="enquiry-done" role="status" hidden>
+        <h3>Thanks, we've got it.</h3>
+        <p>We'll reply to <strong data-done-email></strong> as soon as we can. If it's urgent, call or WhatsApp us on <a href="tel:{{phoneTel}}">{{phone}}</a>.</p>
       </div>
     </div>
   </section>

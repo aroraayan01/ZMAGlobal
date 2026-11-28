@@ -33,6 +33,58 @@
       : 'No Global Privacy Control signal detected in your browser';
   }
 
+  // enquiry form: posts to the Google Apps Script web app set in site.config.json (formEndpoint).
+  // With no endpoint configured the form stays hidden and the contact card shows instead.
+  var enquiry = document.getElementById('enquiry');
+  if (enquiry) {
+    var endpoint = enquiry.getAttribute('data-endpoint');
+    if (endpoint) {
+      document.getElementById('form-fallback').hidden = true;
+      enquiry.hidden = false;
+      document.querySelectorAll('[data-form-only]').forEach(function (el) { el.hidden = false; });
+      enquiry.elements.started.value = Date.now();
+
+      var err = enquiry.querySelector('.err');
+      var btn = enquiry.querySelector('button[type="submit"]');
+      var fail = function (msg) {
+        err.textContent = msg;
+        err.hidden = false;
+        btn.disabled = false;
+        btn.textContent = 'Send enquiry';
+      };
+      var messages = {
+        too_fast: 'That was quick! Please wait a few seconds and send it again.',
+        bad_email: 'Please check your email address.',
+        rate_limited: 'We have already had a few messages from this address. Please call, WhatsApp or email us instead.'
+      };
+
+      enquiry.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var f = enquiry.elements;
+        if (!f.name.value.trim()) return fail('Please add your name.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return fail('Please add a valid email address.');
+        err.hidden = true;
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        var data = {};
+        ['name', 'company', 'email', 'phone', 'product', 'side', 'countries', 'message', 'website', 'started'].forEach(function (k) {
+          data[k] = f[k].value;
+        });
+        // Sent as text/plain so the browser makes a simple request that Apps Script accepts.
+        fetch(endpoint, { method: 'POST', body: JSON.stringify(data) })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res.ok) return fail(messages[res.error] || 'Something went wrong. Please call, WhatsApp or email us instead.');
+            var done = document.getElementById('enquiry-done');
+            done.querySelector('[data-done-email]').textContent = f.email.value.trim();
+            enquiry.hidden = true;
+            done.hidden = false;
+          })
+          .catch(function () { fail('We could not send that. Please check your connection, or call, WhatsApp or email us instead.'); });
+      });
+    }
+  }
+
   // tools tabs
   var tabs = [].slice.call(document.querySelectorAll('.tab'));
   function selectTab(tab, focus) {

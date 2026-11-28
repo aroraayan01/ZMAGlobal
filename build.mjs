@@ -31,12 +31,15 @@ const labels = {
 };
 
 const escape = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Keys that may be left empty; they render as nothing instead of a placeholder.
+const optional = new Set(['formEndpoint']);
 const missing = new Set();
 
 function value(key, inAttr) {
   if (!(key in config)) throw new Error(`Unknown token {{${key}}}`);
   const v = String(config[key] ?? '').trim();
   if (v) return escape(v);
+  if (optional.has(key)) return '';
   if (key === 'phoneTel' || key === 'waNumber') key = 'phone';
   missing.add(key);
   const label = labels[key] || key;

@@ -8,5 +8,6 @@
   "domain": "zma.app",
   "governingLaw": "the State of Delaware, USA",
   "courts": "the State of Delaware",
-  "effectiveDate": "19 October 2026"
+  "effectiveDate": "19 October 2026",
+  "formEndpoint": ""
 }

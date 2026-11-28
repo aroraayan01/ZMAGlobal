@@ -25,3 +25,14 @@ Logo: the Z is drawn as a route from an origin (square) to a destination (yellow
 ## Tools on the home page
 
 All in `src/assets/site.js`, all client-side: landed cost calculator and Incoterms® 2020 explorer (simplified seller/buyer cost split and risk point for all 11 rules). The container codes in the hero use valid ISO 6346 check digits.
+
+## Enquiry form (Google Apps Script)
+
+The contact form posts to a Google Apps Script web app that saves each enquiry to a Google Sheet and emails it to support@zma.app (Reply-To is the visitor). The script is `google-apps-script/Code.gs`.
+
+1. In the Google account that should own the enquiries, create a Google Sheet (e.g. "ZMA enquiries").
+2. Extensions → Apps Script. Replace the code with `google-apps-script/Code.gs` and save.
+3. Deploy → New deployment → Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy and approve the permissions (Google shows an "unverified app" warning for your own scripts: Advanced → Go to the project).
+4. Copy the Web app URL (ends in `/exec`) into `formEndpoint` in `site.config.json`, then rebuild.
+
+While `formEndpoint` is empty the form stays hidden and the email/phone/WhatsApp card shows instead. After changing the script, use Deploy → Manage deployments → Edit → New version so the URL stays the same. Notification emails are sent from the Google account that owns the script; a free Gmail account can send about 100 a day.

@@ -30,6 +30,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--head) + 16px); }
 body { margin: 0; font-family: var(--sans); font-size: 17px; line-height: 1.55; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
 img, svg { display: block; max-width: 100%; }
@@ -280,6 +281,20 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 .form .hint { margin: 0; font-size: 13.5px; color: var(--muted); }
 .form .err { margin: 0; font-size: 14px; font-weight: 700; color: var(--red); }
 
+.form label { display: block; }
+.form label small { margin-left: 4px; }
+.form label input, .form label select, .form label textarea { display: block; margin-top: 6px; }
+.contact-mini { display: grid; gap: 6px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 16px; }
+.contact-mini a { color: var(--yellow); font-weight: 700; text-decoration: none; }
+.contact-mini a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form .hint a { color: var(--sea); }
+.form button[disabled] { opacity: .7; cursor: progress; }
+.form-done h3 { margin: 0; font-family: var(--display); font-size: 40px; font-weight: 900; line-height: 1; color: var(--petrol); }
+.form-done p { margin: 0; color: var(--ink-2); }
+.form-done a { color: var(--sea); font-weight: 700; }
+.card-btn { margin-top: 14px; }
+
 /* footer */
 .foot { background: var(--ink); color: #aab5b8; font-size: 14px; }
 .foot .wrap { padding-top: 56px; padding-bottom: 32px; }
@@ -481,6 +496,7 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
         <a class="card-line" href="mailto:support@zma.app?subject=Shortlist%20request"><span>Email</span>support@zma.app</a>
         <a class="card-line" href="tel:+13029569173"><span>Phone</span>+1 (302) 956-9173</a>
         <a class="card-line" href="https://wa.me/13029569173" rel="noopener"><span>WhatsApp</span>Message us on WhatsApp</a>
+        <a class="btn btn-yellow card-btn" href="#contact" data-form-only hidden>Or use the enquiry form</a>
       </div>
     </div>
   </section>
@@ -649,15 +665,69 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
     <div class="wrap contact-grid">
       <div>
         <h2>Book your subscription.</h2>
-        <p class="contact-lede">Tell us the product, whether you're buying or selling, and the countries you need. We'll confirm your price and get you started. Call, WhatsApp or email, whichever suits you.</p>
+        <p class="contact-lede">Tell us the product, whether you're buying or selling, and the countries you need. We'll confirm your price and get you started.</p>
         <p class="contact-note">Note: Subscription activation within 1–2 business days of payment confirmation.</p>
+        <ul class="contact-mini">
+          <li><a href="mailto:support@zma.app">support@zma.app</a></li>
+          <li><a href="tel:+13029569173">+1 (302) 956-9173</a></li>
+          <li><a href="https://wa.me/13029569173" rel="noopener">WhatsApp us</a></li>
+        </ul>
       </div>
 
-      <div class="contact-card">
+      <div class="contact-card" id="form-fallback">
         <a class="card-line" href="mailto:support@zma.app"><span>Email</span>support@zma.app</a>
         <a class="card-line" href="tel:+13029569173"><span>Phone</span>+1 (302) 956-9173</a>
         <a class="card-line" href="https://wa.me/13029569173" rel="noopener"><span>WhatsApp</span>Message us on WhatsApp</a>
         <p class="card-line"><span>Head office</span>CORPCIO Global LLC<br>8 The Green, Suite 4000, Dover, DE 19901, USA</p>
+      </div>
+
+      <form class="form enquiry" id="enquiry" data-endpoint="" novalidate hidden>
+        <div class="row">
+          <label>Your name
+            <input name="name" autocomplete="name" maxlength="100" required>
+          </label>
+          <label>Company <small>Optional</small>
+            <input name="company" autocomplete="organization" maxlength="150">
+          </label>
+        </div>
+        <div class="row">
+          <label>Email
+            <input name="email" type="email" autocomplete="email" maxlength="200" required>
+          </label>
+          <label>Phone or WhatsApp <small>Optional</small>
+            <input name="phone" type="tel" autocomplete="tel" maxlength="40">
+          </label>
+        </div>
+        <label>What do you trade?
+          <input name="product" maxlength="200" placeholder="Cotton towels, brake pads, HS 630260…">
+        </label>
+        <div class="row">
+          <label>Looking for
+            <select name="side">
+              <option>Buyers</option>
+              <option>Suppliers</option>
+              <option>Both</option>
+            </select>
+          </label>
+          <label>Which countries? <small>Optional</small>
+            <input name="countries" maxlength="300" placeholder="UAE, Germany, USA…">
+          </label>
+        </div>
+        <label>Anything else? <small>Optional</small>
+          <textarea name="message" maxlength="3000"></textarea>
+        </label>
+        <div class="hp" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <input type="hidden" name="started">
+        <p class="err" role="alert" hidden></p>
+        <div><button class="btn btn-dark" type="submit">Send enquiry</button></div>
+        <p class="hint">We use what you send to reply to you. See our <a href="#privacy">privacy policy</a>.</p>
+      </form>
+
+      <div class="form form-done" id="enquiry-done" role="status" hidden>
+        <h3>Thanks, we've got it.</h3>
+        <p>We'll reply to <strong data-done-email></strong> as soon as we can. If it's urgent, call or WhatsApp us on <a href="tel:+13029569173">+1 (302) 956-9173</a>.</p>
       </div>
     </div>
   </section>
@@ -891,7 +961,7 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
         <p>We may receive information about you from our payment provider (such as payment status), from someone who refers you to us, or from public sources such as company registries when we check who we are working with.</p>
 
         <h2 id="privacy-cookies">Cookies and tracking</h2>
-        <p>This Website does not use advertising, analytics or social-media cookies, and does not use tracking pixels or similar technologies. Fonts and images are served from our own website, so loading a page does not send your information to third-party font or tracking services. Because we set no non-essential cookies, we don't show a cookie banner. If that ever changes, we will update this policy and ask for your consent where the law requires it.</p>
+        <p>This Website does not use advertising, analytics or social-media cookies, and does not use tracking pixels or similar technologies. Fonts and images are served from our own website, so loading a page does not send your information to third-party font or tracking services. When you send the enquiry form, your browser sends what you typed directly to Google's servers (see <a href="#privacy-share">Who we share it with</a>), which also receive your IP address as part of that request. Because we set no non-essential cookies, we don't show a cookie banner. If that ever changes, we will update this policy and ask for your consent where the law requires it.</p>
         <p>If you pay by card, our payment provider's secure payment page may set its own cookies, which are necessary for secure payment and fraud prevention.</p>
 
         <h2 id="privacy-use">How we use it</h2>
@@ -918,6 +988,7 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
         <p>We share personal information only with:</p>
         <ul>
           <li><strong>Our payment provider</strong>, to process payments and refunds and prevent fraud;</li>
+          <li><strong>Google</strong>, which runs the enquiry form on this Website. When you send the form, Google Apps Script receives it, stores it in a Google Sheet that we control and emails it to us, under Google's <a href="https://policies.google.com/privacy" rel="noopener">privacy policy</a>;</li>
           <li><strong>Service providers</strong> who host our Website, provide our email and document storage, or help with accounting. They act on our instructions under contracts that require them to protect your information;</li>
           <li><strong>Professional advisers</strong> such as accountants, auditors, lawyers and insurers, under duties of confidentiality;</li>
           <li><strong>Third parties you ask us to involve</strong> in your Engagement, and only on your instruction;</li>
@@ -1204,6 +1275,58 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
     gpc.textContent = navigator.globalPrivacyControl
       ? 'Global Privacy Control detected in your browser: honoured as an opt-out'
       : 'No Global Privacy Control signal detected in your browser';
+  }
+
+  // enquiry form: posts to the Google Apps Script web app set in site.config.json (formEndpoint).
+  // With no endpoint configured the form stays hidden and the contact card shows instead.
+  var enquiry = document.getElementById('enquiry');
+  if (enquiry) {
+    var endpoint = enquiry.getAttribute('data-endpoint');
+    if (endpoint) {
+      document.getElementById('form-fallback').hidden = true;
+      enquiry.hidden = false;
+      document.querySelectorAll('[data-form-only]').forEach(function (el) { el.hidden = false; });
+      enquiry.elements.started.value = Date.now();
+
+      var err = enquiry.querySelector('.err');
+      var btn = enquiry.querySelector('button[type="submit"]');
+      var fail = function (msg) {
+        err.textContent = msg;
+        err.hidden = false;
+        btn.disabled = false;
+        btn.textContent = 'Send enquiry';
+      };
+      var messages = {
+        too_fast: 'That was quick! Please wait a few seconds and send it again.',
+        bad_email: 'Please check your email address.',
+        rate_limited: 'We have already had a few messages from this address. Please call, WhatsApp or email us instead.'
+      };
+
+      enquiry.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var f = enquiry.elements;
+        if (!f.name.value.trim()) return fail('Please add your name.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return fail('Please add a valid email address.');
+        err.hidden = true;
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        var data = {};
+        ['name', 'company', 'email', 'phone', 'product', 'side', 'countries', 'message', 'website', 'started'].forEach(function (k) {
+          data[k] = f[k].value;
+        });
+        // Sent as text/plain so the browser makes a simple request that Apps Script accepts.
+        fetch(endpoint, { method: 'POST', body: JSON.stringify(data) })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res.ok) return fail(messages[res.error] || 'Something went wrong. Please call, WhatsApp or email us instead.');
+            var done = document.getElementById('enquiry-done');
+            done.querySelector('[data-done-email]').textContent = f.email.value.trim();
+            enquiry.hidden = true;
+            done.hidden = false;
+          })
+          .catch(function () { fail('We could not send that. Please check your connection, or call, WhatsApp or email us instead.'); });
+      });
+    }
   }
 
   // tools tabs

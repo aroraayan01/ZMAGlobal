@@ -21,6 +21,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--head) + 16px); }
 body { margin: 0; font-family: var(--sans); font-size: 17px; line-height: 1.55; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
 img, svg { display: block; max-width: 100%; }
@@ -270,6 +271,20 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 .form .check input { width: auto; margin-top: 4px; }
 .form .hint { margin: 0; font-size: 13.5px; color: var(--muted); }
 .form .err { margin: 0; font-size: 14px; font-weight: 700; color: var(--red); }
+
+.form label { display: block; }
+.form label small { margin-left: 4px; }
+.form label input, .form label select, .form label textarea { display: block; margin-top: 6px; }
+.contact-mini { display: grid; gap: 6px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 16px; }
+.contact-mini a { color: var(--yellow); font-weight: 700; text-decoration: none; }
+.contact-mini a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form .hint a { color: var(--sea); }
+.form button[disabled] { opacity: .7; cursor: progress; }
+.form-done h3 { margin: 0; font-family: var(--display); font-size: 40px; font-weight: 900; line-height: 1; color: var(--petrol); }
+.form-done p { margin: 0; color: var(--ink-2); }
+.form-done a { color: var(--sea); font-weight: 700; }
+.card-btn { margin-top: 14px; }
 
 /* footer */
 .foot { background: var(--ink); color: #aab5b8; font-size: 14px; }
