@@ -3,6 +3,25 @@
 // then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
 
 const NOTIFY_TO = 'support@zma.app';
+
+// The address the notification is sent FROM, so the enquiry lands in
+// support@zma.app looking like it came from support@zma.app rather than from
+// whichever Google account happens to own this script.
+//
+// ⚠️ Google will NOT let a script send as any address it likes — that would be
+// open spoofing. It only works if NOTIFY_FROM is a verified "send mail as"
+// alias on the account the script runs as:
+//
+//     Gmail > Settings > Accounts and Import > "Send mail as" > Add another
+//     email address  — then confirm the code Google emails to that address.
+//
+// (On Google Workspace where support@zma.app IS the signed-in account, it is
+// already an alias and nothing needs adding.)
+//
+// If the alias is missing, sendNotification_ sends from the account's own
+// address instead of failing. Losing the From address is cosmetic; losing the
+// enquiry is not.
+const NOTIFY_FROM = 'support@zma.app';
 const SHEET_NAME = 'Enquiries';
 const MAX_PER_EMAIL_PER_HOUR = 3;
 const MAX_PER_HOUR = 60;
@@ -90,13 +109,42 @@ function cellSafe_(value) {
 function sendNotification_(clean) {
   const who = (clean.company || clean.name).replace(/[\r\n]+/g, ' ');
   const lines = FIELDS.map(([key, label]) => label + ': ' + (clean[key] || '-'));
-  MailApp.sendEmail({
+
+  const message = {
     to: NOTIFY_TO,
+    // Reply-To stays the VISITOR, on purpose. From and To are both
+    // support@zma.app so the mail files itself in the right place; hitting
+    // Reply still answers the person who filled the form, which is the whole
+    // point of the notification.
     replyTo: clean.email,
     name: 'ZMA website',
     subject: 'New enquiry: ' + who,
     body: lines.join('\n') + '\n\nReply to this email to answer ' + clean.name + ' directly.',
-  });
+  };
+
+  // Only pass `from` when it is genuinely an alias on this account: passing
+  // one that is not throws, and that would lose the enquiry after it has
+  // already been written to the sheet.
+  if (canSendAs_(NOTIFY_FROM)) message.from = NOTIFY_FROM;
+  else console.warn('Not a verified alias, sending from the script owner instead: ' + NOTIFY_FROM);
+
+  MailApp.sendEmail(message);
+}
+
+// Cached for the life of the script run — getAliases() is a network call and
+// doPost may be hit repeatedly.
+let aliasCache_ = null;
+function canSendAs_(address) {
+  try {
+    if (!aliasCache_) aliasCache_ = GmailApp.getAliases().map(a => a.toLowerCase());
+    return aliasCache_.indexOf(address.toLowerCase()) !== -1;
+  } catch (err) {
+    // GmailApp needs its own authorisation scope. If the deployment has not
+    // been re-approved since this check was added, treat it as "no alias"
+    // rather than letting the enquiry fail.
+    console.warn('Could not read aliases: ' + err);
+    return false;
+  }
 }
 
 function json_(obj) {

@@ -1,3 +1,8 @@
+# login.html is deliberately NOT disallowed here. It carries its own
+# <meta name="robots" content="noindex">, and a crawler that is blocked by
+# robots.txt never fetches the page, so it never sees that tag — the URL can
+# still turn up in results with no description. Letting it be crawled is what
+# makes the noindex work.
 User-agent: *
 Allow: /
 

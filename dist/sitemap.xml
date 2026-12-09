@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  lastmod is 2026-12-09, set by build.mjs at build time. That is honest
+  here and nowhere else: dist/ is committed and the server only ever copies
+  it, so a file's date IS the date the build that produced it was made. Do not
+  hand-edit these: a lastmod that is newer than the content is the one way a
+  sitemap can actively hurt, because a crawler that is lied to twice stops
+  trusting the file.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zma.app/</loc></url>
-  <url><loc>https://zma.app/terms.html</loc></url>
-  <url><loc>https://zma.app/privacy.html</loc></url>
-  <url><loc>https://zma.app/refunds.html</loc></url>
-  <url><loc>https://zma.app/privacy-choices.html</loc></url>
+  <url><loc>https://zma.app/</loc><lastmod>2026-12-09</lastmod><priority>1.0</priority></url>
+  <url><loc>https://zma.app/terms.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
+  <url><loc>https://zma.app/privacy.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
+  <url><loc>https://zma.app/refunds.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
+  <url><loc>https://zma.app/privacy-choices.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
 </urlset>

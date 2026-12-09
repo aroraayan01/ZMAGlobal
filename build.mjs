@@ -16,6 +16,8 @@ const strict = process.argv.includes('--strict');
 config.phoneTel = String(config.phone || '').replace(/[^\d+]/g, '');
 // WhatsApp uses the same number, digits only, for wa.me links.
 config.waNumber = config.phoneTel.replace(/^\+/, '');
+// Derived: today, as YYYY-MM-DD, for <lastmod> in the sitemap.
+config.buildDate = new Date().toISOString().slice(0, 10);
 
 const labels = {
   legalName: 'Registered company name',

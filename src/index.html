@@ -2,8 +2,62 @@
 <html lang="en">
 <head>
 {{> head}}
-<title>{{brandName}} | Global Plan</title>
-<meta name="description" content="{{brandName}} gives you trade information on importers and exporters around the world: who buys, who sells, and what they trade.">
+<title>{{seoBrand}} | Find buyers and suppliers worldwide</title>
+<meta name="description" content="{{seoBrand}} finds the companies already importing and exporting your product: who buys, who sells, which countries they trade with and how often they ship.">
+<link rel="canonical" href="https://{{domain}}/">
+<meta property="og:url" content="https://{{domain}}/">
+<meta property="og:title" content="{{seoBrand}} | Find buyers and suppliers worldwide">
+<meta property="og:description" content="{{seoBrand}} finds the companies already importing and exporting your product: who buys, who sells, which countries they trade with and how often they ship.">
+
+<!--
+  Structured data. Two nodes, joined by @id so search engines read them as one
+  entity rather than two unrelated things that happen to share a name:
+
+  - Organization carries alternateName "zmaconsulting". The pages say "ZMA"
+    and the <title> says "zmaconsulting"; without this, that reads as a
+    mismatch. With it, it reads as one company with two names, which is what
+    it is.
+  - WebSite ties the domain to that organization as its publisher.
+
+  No Product/Offer node. The price is a yearly plan quoted on the page and a
+  wrong or stale Offer is worse than none — it is the kind of markup that
+  earns a manual action.
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://{{domain}}/#organization",
+      "name": "{{brandName}}",
+      "alternateName": "{{seoBrand}}",
+      "legalName": "{{legalName}}",
+      "url": "https://{{domain}}/",
+      "logo": "https://{{domain}}/img/zma-logo.png",
+      "email": "{{email}}",
+      "telephone": "{{phone}}",
+      "address": "{{registeredAddress}}",
+      "description": "Trade information on importers and exporters worldwide: who buys, who sells, what they trade and which countries they trade with.",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "sales",
+        "email": "{{email}}",
+        "telephone": "{{phone}}",
+        "availableLanguage": "English"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://{{domain}}/#website",
+      "url": "https://{{domain}}/",
+      "name": "{{seoBrand}}",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://{{domain}}/#organization" }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 {{> header}}
@@ -13,7 +67,7 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="kicker">Global Plan</p>
-        <h1>Take your products further.</h1>
+        <h1>Find buyers and suppliers anywhere in the world.</h1>
         <p class="lede">{{brandName}} gives you trade information on importers and exporters around the world: who is buying, who is selling, what they trade, and which countries they trade with.</p>
         <div class="hero-actions">
           <a class="btn btn-yellow" href="#buyers">Find buyers and suppliers</a>
@@ -62,7 +116,7 @@
   <section class="buyers" id="buyers">
     <div class="wrap buyers-grid">
       <div>
-        <h2>Find buyers and suppliers anywhere in the world.</h2>
+        <h2>Take your products further.</h2>
         <p class="buyers-lede">Whether you sell abroad or source from abroad, it comes down to one question: who should you be trading with? We find the companies already importing and exporting the products you deal in, and show you what they trade and how often.</p>
         <ul class="get">
           <li>Active importers and exporters in the countries you choose</li>

@@ -2,6 +2,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d3b45">
 <link rel="icon" type="image/png" href="assets/icon.png">
+
+<!--
+  Crawling. The defaults would already index the site; these are the two
+  directives that are NOT default: let Google use a full-length snippet and a
+  large image preview instead of the short ones it picks on its own. Pages
+  that should stay out of the index say so themselves (see login.html) — this
+  partial is shared, so it must never carry a page-specific rule.
+-->
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+<!--
+  Open Graph / X. Only the parts that are the same on every page live here:
+  og:title, og:description, og:url and the canonical differ per page and are
+  written in each page's own <head>, next to its <title>, so the two can never
+  drift apart.
+
+  NO og:image yet, deliberately. The only artwork in the repo is a 137x50
+  logo; Facebook wants 1200x630 and X drops anything under 144x144, so
+  pointing at it would produce a broken-looking card rather than no card.
+  summary, not summary_large_image, for the same reason — the large card is
+  defined by its image. Add the image and switch the card type together.
+-->
+<meta property="og:site_name" content="{{seoBrand}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+
 <link rel="preload" href="assets/fonts/BigShoulders-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Schibsted-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
