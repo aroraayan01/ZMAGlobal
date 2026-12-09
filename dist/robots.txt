@@ -6,4 +6,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zma.app/sitemap.xml
+Sitemap: https://zmaglobal.app/sitemap.xml

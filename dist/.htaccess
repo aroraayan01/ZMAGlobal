@@ -9,7 +9,7 @@ DirectoryIndex index.html
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} ^www\. [NC]
-  RewriteRule ^ https://zma.app%{REQUEST_URI} [R=301,L]
+  RewriteRule ^ https://zmaglobal.app%{REQUEST_URI} [R=301,L]
   # Nothing but the site itself is meant to be reachable.
   RewriteRule (^|/)\.(?!well-known/) - [F]
 </IfModule>
