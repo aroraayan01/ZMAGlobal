@@ -78,8 +78,14 @@ alias on the account the script runs as:
 > Gmail → Settings → **Accounts and Import** → **Send mail as** → *Add another
 > email address* → enter support@zma.app → confirm the code Google emails to it.
 
-On Google Workspace, where support@zma.app **is** the signed-in account, it is
-already an alias and there is nothing to add.
+support@zma.app is a Namecheap hosting mailbox, so Gmail will ask for its SMTP
+server: use the mail server from cPanel → Email Accounts → Connect Devices
+(port 465, SSL), username support@zma.app and that mailbox's password.
+
+Sending as the alias goes through `GmailApp` (`MailApp` has no `from` option),
+which needs Gmail permission. After pasting the new Code.gs, run any function in
+the Apps Script editor and approve the permissions, THEN deploy a new version.
+Deploying first leaves the form refusing every visitor until someone approves.
 
 Until the alias exists the script falls back to the account's own address and
 logs a warning — the enquiry still arrives, it just shows the wrong sender.

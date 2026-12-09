@@ -73,7 +73,10 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist);
 // Every top-level file (pages, .htaccess, robots.txt, sitemap.xml) gets config values filled in.
 for (const entry of fs.readdirSync(src, { withFileTypes: true }).filter(e => e.isFile())) {
-  fs.writeFileSync(path.join(dist, entry.name), render(fs.readFileSync(path.join(src, entry.name), 'utf8')));
+  let out = render(fs.readFileSync(path.join(src, entry.name), 'utf8'));
+  // Notes in src/ are for whoever edits the site; visitors don't need them in the page source.
+  if (/\.(html|xml)$/.test(entry.name)) out = out.replace(/[ \t]*<!--[\s\S]*?-->[ \t]*\r?\n?/g, '');
+  fs.writeFileSync(path.join(dist, entry.name), out);
 }
 copyDir(path.join(src, 'assets'), path.join(dist, 'assets'));
 if (fs.existsSync(path.join(src, 'img'))) copyDir(path.join(src, 'img'), path.join(dist, 'img'));

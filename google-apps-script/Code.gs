@@ -110,25 +110,23 @@ function sendNotification_(clean) {
   const who = (clean.company || clean.name).replace(/[\r\n]+/g, ' ');
   const lines = FIELDS.map(([key, label]) => label + ': ' + (clean[key] || '-'));
 
-  const message = {
-    to: NOTIFY_TO,
-    // Reply-To stays the VISITOR, on purpose. From and To are both
-    // support@zma.app so the mail files itself in the right place; hitting
-    // Reply still answers the person who filled the form, which is the whole
-    // point of the notification.
-    replyTo: clean.email,
-    name: 'ZMA website',
-    subject: 'New enquiry: ' + who,
-    body: lines.join('\n') + '\n\nReply to this email to answer ' + clean.name + ' directly.',
-  };
+  const subject = 'New enquiry: ' + who;
+  const body = lines.join('\n') + '\n\nReply to this email to answer ' + clean.name + ' directly.';
+  // Reply-To stays the visitor, so Reply answers the person who filled in the form.
+  const options = { replyTo: clean.email, name: 'ZMA website' };
 
-  // Only pass `from` when it is genuinely an alias on this account: passing
-  // one that is not throws, and that would lose the enquiry after it has
-  // already been written to the sheet.
-  if (canSendAs_(NOTIFY_FROM)) message.from = NOTIFY_FROM;
-  else console.warn('Not a verified alias, sending from the script owner instead: ' + NOTIFY_FROM);
-
-  MailApp.sendEmail(message);
+  // MailApp has no "from" option, so sending as support@zma.app has to go through
+  // GmailApp, and only when it is a verified alias (an unverified one throws).
+  if (canSendAs_(NOTIFY_FROM)) {
+    options.from = NOTIFY_FROM;
+    GmailApp.sendEmail(NOTIFY_TO, subject, body, options);
+  } else {
+    console.warn('Not a verified alias, sending from the script owner instead: ' + NOTIFY_FROM);
+    options.to = NOTIFY_TO;
+    options.subject = subject;
+    options.body = body;
+    MailApp.sendEmail(options);
+  }
 }
 
 // Cached for the life of the script run — getAliases() is a network call and
@@ -139,9 +137,9 @@ function canSendAs_(address) {
     if (!aliasCache_) aliasCache_ = GmailApp.getAliases().map(a => a.toLowerCase());
     return aliasCache_.indexOf(address.toLowerCase()) !== -1;
   } catch (err) {
-    // GmailApp needs its own authorisation scope. If the deployment has not
-    // been re-approved since this check was added, treat it as "no alias"
-    // rather than letting the enquiry fail.
+    // Note: this does NOT cover a missing Gmail permission. Apps Script works out the
+    // permissions from the code, so once GmailApp appears here the owner must approve
+    // them again (run any function in the editor) or the whole web app is refused.
     console.warn('Could not read aliases: ' + err);
     return false;
   }
