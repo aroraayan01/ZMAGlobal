@@ -57,37 +57,17 @@ Logo: the Z is drawn as a route from an origin (square) to a destination (yellow
 
 All in `src/assets/site.js`, all client-side: landed cost calculator and Incoterms® 2020 explorer (simplified seller/buyer cost split and risk point for all 11 rules). The container codes in the hero use valid ISO 6346 check digits.
 
-## Enquiry form (Google Apps Script)
+## Enquiry form (send.php)
 
-The contact form posts to a Google Apps Script web app that saves each enquiry to a Google Sheet and emails it to support@zma.app (Reply-To is the visitor). The script is `google-apps-script/Code.gs`.
+The contact form posts to `send.php` on the same website. It emails each enquiry **from support@zma.app to support@zma.app** through the zma.app mail server (`server198.web-hosting.com`, port 465, SSL), with Reply-To set to the visitor, and appends it to `enquiries.csv`. No Google or other outside service is involved.
 
-1. In the Google account that should own the enquiries, create a Google Sheet (e.g. "ZMA enquiries").
-2. Extensions → Apps Script. Replace the code with `google-apps-script/Code.gs` and save.
-3. Deploy → New deployment → Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy and approve the permissions (Google shows an "unverified app" warning for your own scripts: Advanced → Go to the project).
-4. Copy the Web app URL (ends in `/exec`) into `formEndpoint` in `site.config.json`, then rebuild.
+Setting it up on the server (needs PHP 8):
 
-While `formEndpoint` is empty the form stays hidden and the email/phone/WhatsApp card shows instead. After changing the script, use Deploy → Manage deployments → Edit → New version so the URL stays the same. A free Gmail account can send about 100 notification emails a day.
+1. Upload `dist/` as usual; `send.php` is part of it.
+2. Copy `zma-mail.sample.php` to `zma-mail.php` **one folder above the website folder** (for a site in `/home/USER/public_html`, that is `/home/USER/zma-mail.php`) and put the support@zma.app mailbox password in it. It is never inside the website folder and is not in git.
+3. Open `https://YOUR-SITE/send.php` in a browser: `{"ok":true,...}` means it found the settings; `not_configured` means it did not.
+4. Send one test enquiry from the site and check it arrives in support@zma.app.
 
-### Sending from support@zma.app
+Enquiries and the rate-limit file are kept in `zma-form-data/` next to `zma-mail.php` (change with `data_dir`). Spam protection: a hidden honeypot field, a 3-second minimum fill time, 3 per email address and 60 in total per hour, and posts from other websites are refused. If the email cannot be sent the visitor is told to call, WhatsApp or email instead, and the enquiry is still in `enquiries.csv`; the reason is in the PHP error log.
 
-The notification is addressed **from** support@zma.app as well as to it, so it
-files itself correctly in that inbox. Google will not let a script send as any
-address it likes, so this only takes effect once support@zma.app is a verified
-alias on the account the script runs as:
-
-> Gmail → Settings → **Accounts and Import** → **Send mail as** → *Add another
-> email address* → enter support@zma.app → confirm the code Google emails to it.
-
-support@zma.app is a Namecheap hosting mailbox, so Gmail will ask for its SMTP
-server: use the mail server from cPanel → Email Accounts → Connect Devices
-(port 465, SSL), username support@zma.app and that mailbox's password.
-
-Sending as the alias goes through `GmailApp` (`MailApp` has no `from` option),
-which needs Gmail permission. After pasting the new Code.gs, run any function in
-the Apps Script editor and approve the permissions, THEN deploy a new version.
-Deploying first leaves the form refusing every visitor until someone approves.
-
-Until the alias exists the script falls back to the account's own address and
-logs a warning — the enquiry still arrives, it just shows the wrong sender.
-Reply-To stays the visitor either way, so hitting Reply answers the person who
-filled in the form.
+The single-file version (`zma-single.html`) has no server to post to, so it shows the email/phone/WhatsApp card instead of the form. If `formEndpoint` is left empty, the website does the same.

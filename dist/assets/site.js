@@ -33,7 +33,7 @@
       : 'No Global Privacy Control signal detected in your browser';
   }
 
-  // enquiry form: posts to the Google Apps Script web app set in site.config.json (formEndpoint).
+  // enquiry form: posts to send.php (formEndpoint in site.config.json), which emails it from support@zma.app.
   // With no endpoint configured the form stays hidden and the contact card shows instead.
   var enquiry = document.getElementById('enquiry');
   if (enquiry) {
@@ -70,7 +70,6 @@
         ['name', 'company', 'email', 'phone', 'product', 'side', 'countries', 'message', 'website', 'started'].forEach(function (k) {
           data[k] = f[k].value;
         });
-        // Sent as text/plain so the browser makes a simple request that Apps Script accepts.
         fetch(endpoint, { method: 'POST', body: JSON.stringify(data) })
           .then(function (r) { return r.json(); })
           .then(function (res) {

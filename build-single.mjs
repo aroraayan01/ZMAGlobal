@@ -114,7 +114,10 @@ ${router}
 </script>
 </body>
 </html>
-`.replace(/src="img\/([\w.-]+\.png)"/g, (_, f) => `src="${dataUri(`img/${f}`, 'image/png')}"`);
+`.replace(/src="img\/([\w.-]+\.png)"/g, (_, f) => `src="${dataUri(`img/${f}`, 'image/png')}"`)
+  // send.php only exists on the web server. A file opened on its own has nowhere to post,
+  // so it shows the email / phone / WhatsApp card instead of a form that would fail.
+  .replace(/data-endpoint="(?!https?:)[^"]*"/g, 'data-endpoint=""');
 
 fs.writeFileSync(out, doc);
 console.log(`Wrote ${out} (${Math.round(doc.length / 1024)} KB)`);

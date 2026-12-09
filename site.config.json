@@ -10,5 +10,5 @@
   "governingLaw": "the State of Delaware, USA",
   "courts": "the State of Delaware",
   "effectiveDate": "19 October 2026",
-  "formEndpoint": "https://script.google.com/macros/s/AKfycbzXKZxVYV_cVPavsnBXd-LuDORqtNjFb9G943xGJOJhq_JqGHFTHc22y920qbmBT0FV/exec"
+  "formEndpoint": "send.php"
 }
