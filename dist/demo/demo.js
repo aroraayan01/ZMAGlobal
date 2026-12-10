@@ -7,7 +7,8 @@
   var CONFIG = JSON.parse(document.getElementById('demo-config').textContent || '{}');
   var app = document.getElementById('app');
   var SAVED_KEY = 'zma-demo-saved-v3';
-  var PLAN_URL = '../index.html#pricing';
+  // Everything that offers the full plan leads to the enquiry form.
+  var PLAN_URL = '../index.html#contact';
   var LOCK_TAG = ' · Global Plan';
 
   var COUNTRIES = ['Argentina', 'Armenia', 'Bangladesh', 'Bolivia', 'Botswana', 'Burundi', 'Cameroon', 'Chile',
@@ -206,9 +207,6 @@
   function formHtml() {
     var f = state.form;
     var crits = f.operation ? CRITERIA[f.operation] : [];
-    var chips = f.chips.length ? '<div class="chips"><b>' + esc(f.criteria || 'Search') + ':</b>' + f.chips.map(function (c, i) {
-      return '<span class="chip">' + esc(c) + '<button type="button" data-chip="' + i + '" aria-label="Remove ' + esc(c) + '">' + ICON.x + '</button></span>';
-    }).join('') + '</div>' : '';
     var hasAny = f.country || f.chips.length || state.result;
     var m = demoMonth();
     return '<form class="card search" id="search-form" autocomplete="off" novalidate>' +
@@ -222,8 +220,8 @@
         '<p class="demo-note">The demo data is being updated. Please check back shortly.</p>') +
       '<div class="row2">' +
         '<div class="field"><label for="f-crit">Criteria</label><select class="control" id="f-crit"' + (f.operation ? '' : ' disabled') + '>' + options(crits, f.criteria) + '</select></div>' +
-        '<div class="field kw"><label for="f-kw">&nbsp;</label><span class="kw-box"><input class="control" id="f-kw" placeholder="' + esc(placeholderFor(f.criteria)) + '"><button type="button" id="kw-add" aria-label="Add">' + ICON.search + '</button></span></div>' +
-      '</div>' + chips +
+        '<div class="field kw"><label for="f-kw">&nbsp;</label><span class="kw-box"><input class="control" id="f-kw" placeholder="' + esc(placeholderFor(f.criteria)) + '" value="' + esc(f.chips[0] || '') + '"><button type="button" id="kw-add" aria-label="Add">' + ICON.search + '</button></span></div>' +
+      '</div>' +
       (state.error ? '<p class="err" role="alert">' + esc(state.error) + '</p>' : '') +
       '<div class="actions">' +
         (hasAny ? '<button class="btn" type="button" id="save-params">' + ICON.bookmark + 'Save Parameters</button><button class="btn" type="button" id="clean">' + ICON.x + 'Clean Result</button>' : '') +
@@ -261,22 +259,18 @@
     });
     document.getElementById('f-crit').addEventListener('change', function (e) { f.criteria = e.target.value; f.chips = []; renderSearch(); });
     var kw = document.getElementById('f-kw');
+    // The keyword box holds one search term. Enter or the magnifier runs the search.
     function addChip() {
       var v = kw.value.trim();
-      if (!v) return false;
-      if (!f.criteria) f.criteria = 'HS Code';
-      if (f.chips.indexOf(v) < 0 && f.chips.length < 10) f.chips.push(v);
-      kw.value = '';
-      return true;
+      f.chips = v ? [v] : [];
+      if (v && !f.criteria) f.criteria = 'HS Code';
+      return !!v;
     }
+    kw.addEventListener('input', addChip);
     kw.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (addChip()) { renderSearch(); document.getElementById('f-kw').focus(); } }
+      if (e.key === 'Enter') { e.preventDefault(); addChip(); runSearch(); }
     });
-    document.getElementById('kw-add').addEventListener('click', function () { if (addChip()) renderSearch(); });
-    form.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-chip]');
-      if (b) { f.chips.splice(+b.getAttribute('data-chip'), 1); renderSearch(); }
-    });
+    document.getElementById('kw-add').addEventListener('click', function () { addChip(); runSearch(); });
     var save = document.getElementById('save-params');
     if (save) save.addEventListener('click', function () {
       addChip();
@@ -358,7 +352,7 @@
     var head = '<div class="results-head"><div class="tabs" role="tablist">' +
       '<button class="tab" role="tab" type="button" data-tab="ranking" aria-selected="' + (state.tab === 'ranking') + '">' + ICON.chart + 'Ranking</button>' +
       '<button class="tab" role="tab" type="button" data-tab="data" aria-selected="' + (state.tab === 'data') + '">' + ICON.table + 'Data</button>' +
-      '</div><button class="btn btn-green" type="button" id="download-all"' + (r && r.cards.total ? '' : ' disabled') + '>' + ICON.sheet + 'Download Data Results</button></div>';
+      '</div><button class="btn btn-green" type="button" id="download-all" disabled title="Not available in the demo">' + ICON.sheet + 'Download Data Results</button></div>';
     var body;
     if (state.loading) body = statsHtml(null) + '<div class="spinner" aria-label="Searching"></div>';
     else if (!r) body = statsHtml(null) + '<div class="empty">' + ICON.find + 'Perform a search to obtain results</div>';
@@ -401,9 +395,9 @@
         '<div class="card"><div class="panel-head"><h3>' + esc(SUBS.filter(function (s) { return s[0] === sub; })[0][1]) + '</h3><div class="head-tools">' +
           '<select id="chart-type" aria-label="Chart type">' + [['horizontal', 'Horizontal'], ['vertical', 'Vertical'], ['pie', 'Pie']].map(function (o) {
             return '<option value="' + o[0] + '"' + (state.chartType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
-          '<button class="icon-btn" type="button" id="chart-dl" title="Download chart">' + ICON.down + '</button></div></div>' +
+          '<button class="icon-btn" type="button" id="chart-dl" disabled title="Not available in the demo">' + ICON.down + '</button></div></div>' +
           '<div class="chart" id="chart">' + chartSvg(top, names[sub].toUpperCase(), valLabel) + '</div></div>' +
-        '<div class="card"><div class="panel-head"><h3>' + esc(count) + '</h3><button class="icon-btn" type="button" id="table-dl" title="Download table">' + ICON.down + '</button></div>' +
+        '<div class="card"><div class="panel-head"><h3>' + esc(count) + '</h3><button class="icon-btn" type="button" id="table-dl" disabled title="Not available in the demo">' + ICON.down + '</button></div>' +
           '<div class="tbl-wrap">' + table + '</div></div>' +
       '</div>';
   }
@@ -542,9 +536,6 @@
         d.page = p === 'first' ? 0 : p === 'prev' ? Math.max(0, d.page - 1) : p === 'next' ? Math.min(last, d.page + 1) : last;
         loadData(); return;
       }
-      if (e.target.closest('#download-all')) { paywall('Downloading search results'); return; }
-      if (e.target.closest('#table-dl')) { paywall('Downloading ranking tables'); return; }
-      if (e.target.closest('#chart-dl')) { downloadChart(); return; }
     });
     box.addEventListener('change', function (e) {
       var d = state.data;
@@ -608,7 +599,7 @@
     var countries = list.map(function (x) { return x.country; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var crits = list.map(function (x) { return x.criteria; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     app.innerHTML = '<div class="card box">' +
-      '<div class="page-title"><h1>Saved Parameters</h1><button class="btn" type="button" id="s-export">' + ICON.down.replace('<svg', '<svg width="16" height="16"') + 'Export</button></div>' +
+      '<div class="page-title"><h1>Saved Parameters</h1><button class="btn" type="button" id="s-export" disabled title="Not available in the demo">' + ICON.down.replace('<svg', '<svg width="16" height="16"') + 'Export</button></div>' +
       '<div class="filters">' +
         '<input class="control grow" id="s-q" placeholder="Search by parameters" value="' + esc(s.q) + '">' +
         '<select class="control" id="s-country">' + options(countries, s.country, 'Filter by country') + '</select>' +
@@ -628,7 +619,6 @@
         '<span><button type="button" data-spage="prev"' + (s.page ? '' : ' disabled') + ' aria-label="Previous page">&lsaquo;</button><button type="button" data-spage="next"' + (s.page < pages - 1 ? '' : ' disabled') + ' aria-label="Next page">&rsaquo;</button></span>' +
       '</div></div>';
 
-    app.querySelector('#s-export').addEventListener('click', function () { paywall('Exporting saved parameters'); });
     var qTimer;
     app.querySelector('#s-q').addEventListener('input', function (e) {
       clearTimeout(qTimer);

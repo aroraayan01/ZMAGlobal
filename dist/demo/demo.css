@@ -327,3 +327,5 @@ td.num, th.num { text-align: right; }
 .pager-note { margin-right: auto; color: var(--muted); }
 .pager-note a { font-weight: 600; }
 .rank td:nth-child(2) { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-green:disabled, #s-export:disabled { cursor: not-allowed; }

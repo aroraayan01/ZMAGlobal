@@ -18,7 +18,7 @@ $json = json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_
 </head>
 <body>
 
-<div class="strip">You're using a free demo account with one month of data.<a href="../index.html#pricing">Get the Global Plan</a></div>
+<div class="strip">You're using a free demo account with one month of data.<a href="../index.html#contact">Get the Global Plan</a></div>
 
 <header class="top">
   <div class="top-in">
