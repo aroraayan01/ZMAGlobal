@@ -85,6 +85,10 @@ function start_demo(array $f): void {
             `user_agent` VARCHAR(255) NOT NULL DEFAULT '', KEY `i_email` (`email`), KEY `i_created` (`created_at`))
             ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $ip = substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+        // Has this email signed up before? (The column compares without regard to upper/lower case.)
+        $q = $db->prepare('SELECT COUNT(*) AS n, MIN(created_at) AS first, MAX(created_at) AS last FROM ' . t('leads') . ' WHERE email = ?');
+        $q->execute([$f['email']]);
+        $before = $q->fetch() ?: ['n' => 0];
         $q = $db->prepare('INSERT INTO ' . t('leads') . ' (created_at, name, company, email, phone, country, ip, user_agent)
             VALUES (UTC_TIMESTAMP(), ?, ?, ?, ?, ?, ?, ?)');
         $q->execute([$f['name'], $f['company'], $f['email'], $f['phone'], $f['country'], $ip,
@@ -96,8 +100,18 @@ function start_demo(array $f): void {
     // The lead email is a courtesy: if it fails, the person still gets the demo and the lead is in the table.
     if ($cfg = mail_config()) {
         try {
-            smtp_send(['from_name' => 'ZMA website'] + $cfg, 'New demo sign-up: ' . ($f['company'] ?: $f['name']),
-                "Someone signed up for the free demo and confirmed their email.\n\n" .
+            // A returning email is flagged in the subject and the first line, so it isn't counted as a new lead.
+            $times = (int) $before['n'];
+            $nth = $times + 1;
+            $ordinal = $nth . (in_array($nth % 100, [11, 12, 13], true) ? 'th' : ([1 => 'st', 2 => 'nd', 3 => 'rd'][$nth % 10] ?? 'th'));
+            $subject = $times
+                ? "REPEAT demo sign-up ($ordinal time, not a new lead): " . ($f['company'] ?: $f['name'])
+                : 'New demo sign-up: ' . ($f['company'] ?: $f['name']);
+            $intro = $times
+                ? "REPEAT SIGN-UP - not a new lead. This email has used the demo before: this is the $ordinal time.\n" .
+                  "First sign-up: {$before['first']} UTC. Previous one: {$before['last']} UTC.\n\n"
+                : "Someone signed up for the free demo and confirmed their email. This is a new lead.\n\n";
+            smtp_send(['from_name' => 'ZMA website'] + $cfg, $subject, $intro .
                 "Name: {$f['name']}\nCompany: {$f['company']}\nEmail: {$f['email']} (verified)\nPhone / WhatsApp: " . ($f['phone'] ?: '-') .
                 "\nCountry: " . ($f['country'] ?: '-') . "\nWhen: " . gmdate('Y-m-d H:i') . " UTC\nIP: $ip\n\nReply to this email to write to them directly.",
                 $f['email'], $f['name']);
