@@ -53,6 +53,7 @@
   function num(n) { return Number(n).toLocaleString('de-DE', { maximumFractionDigits: 3 }); }
   function dmy(v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (v || ''); }
   function monthLabel(v) { if (!v) return ''; var p = v.split('-'); return p[1] + '/' + p[0]; }
+  function ym(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
   function monthName(v) {
     if (!v) return '';
     var p = v.split('-');
@@ -103,7 +104,10 @@
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg>',
     find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg>',
     bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
-    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>'
   };
 
   // ---------------------------------------------------------------- state
@@ -213,8 +217,8 @@
       '<div class="grid4">' +
         '<div class="field"><label for="f-country">Country</label><select class="control" id="f-country">' + countryOptions(f.country) + '</select></div>' +
         '<div class="field"><label for="f-op">Operation</label><select class="control" id="f-op"' + (f.country ? '' : ' disabled') + '>' + operationOptions(f.country, f.operation) + '</select></div>' +
-        '<div class="field"><label for="f-start">Start</label><input class="control" type="month" id="f-start" value="' + esc(f.start) + '" min="' + m + '" max="' + m + '" disabled></div>' +
-        '<div class="field"><label for="f-end">End</label><input class="control" type="month" id="f-end" value="' + esc(f.end) + '" min="' + m + '" max="' + m + '" disabled></div>' +
+        monthField('start', 'Start', f.start) +
+        monthField('end', 'End', f.end) +
       '</div>' +
       (m ? '<p class="demo-note">The demo covers ' + esc(monthName(m)) + ' for ' + esc(freeList()) + '. Other countries and months are on the <a href="' + PLAN_URL + '">Global Plan</a>.</p>' :
         '<p class="demo-note">The demo data is being updated. Please check back shortly.</p>') +
@@ -229,6 +233,55 @@
       '</div>' +
     '</form>';
   }
+
+  // ---------------------------------------------------------------- month picker (MM/YYYY + calendar, like the platform)
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function monthField(which, text, value) {
+    return '<div class="field"><label for="f-' + which + '">' + text + '</label><div class="mp">' +
+      '<input class="control" id="f-' + which + '" value="' + esc(monthLabel(value)) + '" placeholder="MM/YYYY" readonly data-mp="' + which + '">' +
+      '<button type="button" class="mp-btn" data-mp="' + which + '" aria-label="Choose date">' + ICON.cal + '</button></div></div>';
+  }
+  var picker = null;
+  function closePicker() { if (picker) { picker.el.remove(); picker = null; } }
+  function openPicker(which, anchor) {
+    var shown = picker && picker.which === which;
+    closePicker();
+    if (shown) return;
+    var start = state.form[which] || demoMonth() || ym(new Date());
+    picker = { which: which, year: +start.split('-')[0], el: document.createElement('div') };
+    picker.el.className = 'mp-pop';
+    picker.el.setAttribute('role', 'dialog');
+    picker.el.setAttribute('aria-label', 'Choose a month');
+    anchor.appendChild(picker.el);
+    drawPicker();
+  }
+  function drawPicker() {
+    var y = picker.year, chosen = state.form[picker.which], free = demoMonth();
+    picker.el.innerHTML = '<div class="mp-head"><button type="button" data-mpy="-1" aria-label="Previous year">' + ICON.prev + '</button><b>' + y +
+      '</b><button type="button" data-mpy="1" aria-label="Next year">' + ICON.next + '</button></div><div class="mp-grid">' +
+      MONTHS.map(function (name, i) {
+        var v = y + '-' + String(i + 1).padStart(2, '0');
+        var cls = (v === chosen ? ' on' : '') + (v === free ? ' free' : ' locked');
+        return '<button type="button" class="mp-m' + cls + '" data-mpm="' + v + '"' + (v === free ? '' : ' title="Global Plan"') + '>' + name + '</button>';
+      }).join('') + '</div>' + (free ? '<p class="mp-note">Demo: ' + esc(monthName(free)) + ' only</p>' : '');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-mp]');
+    if (t) { e.preventDefault(); openPicker(t.getAttribute('data-mp'), t.closest('.mp')); return; }
+    if (!picker) return;
+    if ((t = e.target.closest('[data-mpy]'))) { picker.year += +t.getAttribute('data-mpy'); drawPicker(); return; }
+    if ((t = e.target.closest('[data-mpm]'))) {
+      var v = t.getAttribute('data-mpm');
+      if (v !== demoMonth()) { closePicker(); lockedMessage(monthName(v)); return; }
+      state.form[picker.which] = v;
+      var input = document.getElementById('f-' + picker.which);
+      if (input) input.value = monthLabel(v);
+      closePicker();
+      return;
+    }
+    if (!e.target.closest('.mp-pop')) closePicker();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePicker(); });
 
   function bindForm() {
     var f = state.form;
@@ -568,6 +621,7 @@
 
   // ---------------------------------------------------------------- views
   function renderSearch() {
+    closePicker();
     app.innerHTML = formHtml() + '<section id="results"></section>';
     bindForm();
     renderResults(true);

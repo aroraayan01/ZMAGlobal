@@ -329,3 +329,21 @@ td.num, th.num { text-align: right; }
 .rank td:nth-child(2) { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn-green:disabled, #s-export:disabled { cursor: not-allowed; }
+
+/* month picker: MM/YYYY with a calendar button, like the platform */
+.mp { position: relative; }
+.mp .control { padding-right: 44px; cursor: pointer; background: #f7f7fb; }
+.mp-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 5px; color: #1f2a5a; border-radius: 50%; display: grid; place-items: center; }
+.mp-btn:hover { background: #ebeaf7; }
+.mp-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 260px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(20, 20, 50, .15); padding: 10px 12px 12px; }
+.mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.mp-head b { font-size: 14px; }
+.mp-head button { border: 0; background: none; padding: 4px; border-radius: 50%; color: #3b4152; display: grid; place-items: center; }
+.mp-head button:hover { background: var(--bg); }
+.mp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mp-m { border: 0; background: none; border-radius: 999px; padding: 8px 0; font-size: 13px; color: #3b4152; }
+.mp-m:hover { background: var(--bg); }
+.mp-m.locked { color: #a3a7b5; }
+.mp-m.free { font-weight: 600; color: var(--accent); }
+.mp-m.on { background: var(--accent); color: #fff; }
+.mp-note { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
