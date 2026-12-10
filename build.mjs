@@ -80,6 +80,8 @@ for (const entry of fs.readdirSync(src, { withFileTypes: true }).filter(e => e.i
 }
 copyDir(path.join(src, 'assets'), path.join(dist, 'assets'));
 if (fs.existsSync(path.join(src, 'img'))) copyDir(path.join(src, 'img'), path.join(dist, 'img'));
+// The demo account is a self-contained app; it is copied as it is.
+if (fs.existsSync(path.join(src, 'demo'))) copyDir(path.join(src, 'demo'), path.join(dist, 'demo'));
 
 if (missing.size) {
   console.warn(`Still to fill in site.config.json: ${[...missing].join(', ')}`);

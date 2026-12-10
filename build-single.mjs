@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
 const out = path.join(root, 'zma-single.html');
+const config = JSON.parse(fs.readFileSync(path.join(root, 'site.config.json'), 'utf8'));
 const read = p => fs.readFileSync(path.join(dist, p), 'utf8');
 const dataUri = (p, type) => `data:${type};base64,${fs.readFileSync(path.join(dist, p)).toString('base64')}`;
 
@@ -28,6 +29,8 @@ const prefix = id => (id === 'home' ? '' : `${id}-`);
 function fixLinks(html, currentId) {
   return html.replace(/href="([^"]*)"/g, (m, href) => {
     if (/^(https?:|mailto:|tel:)/.test(href)) return m;
+    // The demo is a separate app that only exists on the live site.
+    if (href.startsWith('demo/')) return `href="https://${config.domain}/${href}"`;
     const [file, hash] = href.split('#');
     const target = file ? pageId[file] : currentId;
     if (!target) return m;
