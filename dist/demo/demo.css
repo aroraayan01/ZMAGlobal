@@ -370,3 +370,11 @@ td.num, th.num { text-align: right; }
   .gate { padding: 20px 16px; }
   .gate-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* email-code step */
+.otp-form { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+.otp-form .field { flex: 1; min-width: 180px; }
+.control.otp { letter-spacing: .5em; font-size: 20px; font-weight: 600; height: 48px; }
+.otp-form .btn { height: 48px; }
+.otp-more { margin-top: 14px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.linkish { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; cursor: pointer; }

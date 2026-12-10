@@ -15,9 +15,9 @@ function reply(array $out, int $status = 200): void {
     exit;
 }
 
-$configFile = getenv('ZMA_MAIL_CONFIG') ?: dirname(__DIR__) . '/zma-mail.php';
-if (!is_file($configFile)) reply(['ok' => false, 'error' => 'not_configured'], 500);
-$cfg = require $configFile;
+require __DIR__ . '/mailer.php';
+$cfg = mail_config();
+if (!$cfg) reply(['ok' => false, 'error' => 'not_configured'], 500);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') reply(['ok' => true, 'service' => 'ZMA website form']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
@@ -119,73 +119,4 @@ function save_row(string $file, array $fields, array $clean): void {
     fputcsv($fh, array_merge([gmdate('Y-m-d H:i:s') . ' UTC'], $row), ',', '"', '');
     flock($fh, LOCK_UN);
     fclose($fh);
-}
-
-// A plain SMTP client: SSL on 465 or STARTTLS on 587, AUTH LOGIN, one message.
-function smtp_send(array $cfg, string $subject, string $body, string $replyTo, string $replyName): void {
-    $host = $cfg['smtp_host'];
-    $port = (int) ($cfg['smtp_port'] ?? 465);
-    $secure = $cfg['smtp_secure'] ?? 'ssl';
-    $from = $cfg['from'];
-    $to = $cfg['to'];
-
-    $ctx = stream_context_create(['ssl' => ['peer_name' => $host, 'verify_peer' => true, 'verify_peer_name' => true]]);
-    $s = @stream_socket_client(($secure === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port, $errno, $errstr, 20,
-        STREAM_CLIENT_CONNECT, $ctx);
-    if (!$s) throw new RuntimeException("connect $host:$port failed: $errstr");
-    stream_set_timeout($s, 20);
-
-    $read = function () use ($s): array {
-        $text = '';
-        while (($line = fgets($s, 1024)) !== false) {
-            $text .= $line;
-            if (strlen($line) < 4 || $line[3] !== '-') break;
-        }
-        return [(int) substr($text, 0, 3), trim($text)];
-    };
-    $cmd = function (?string $line, int ...$expect) use ($s, $read): string {
-        if ($line !== null) fwrite($s, $line . "\r\n");
-        [$code, $text] = $read();
-        if (!in_array($code, $expect, true)) {
-            $shown = $line !== null && str_starts_with($line, 'AUTH') ? 'AUTH' : (string) $line;
-            throw new RuntimeException("SMTP '$shown' got: $text");
-        }
-        return $text;
-    };
-
-    $helo = $cfg['helo'] ?? (parse_url('//' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST) ?: 'localhost');
-    $cmd(null, 220);
-    $cmd("EHLO $helo", 250);
-    if ($secure === 'tls') {
-        $cmd('STARTTLS', 220);
-        if (!stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
-            throw new RuntimeException('STARTTLS failed');
-        }
-        $cmd("EHLO $helo", 250);
-    }
-    $cmd('AUTH LOGIN', 334);
-    $cmd(base64_encode($cfg['smtp_user']), 334);
-    $cmd(base64_encode($cfg['smtp_pass']), 235);
-    $cmd("MAIL FROM:<$from>", 250);
-    $cmd("RCPT TO:<$to>", 250, 251);
-    $cmd('DATA', 354);
-
-    $enc = fn(string $t) => preg_match('/[^\x20-\x7e]/', $t) ? '=?UTF-8?B?' . base64_encode($t) . '?=' : $t;
-    $quoteName = fn(string $t) => preg_match('/[^\x20-\x7e]/', $t) ? $enc($t) : '"' . addcslashes($t, '"\\') . '"';
-    $domain = substr(strrchr($from, '@'), 1);
-    $headers = [
-        'Date: ' . date('r'),
-        'From: ' . $quoteName($cfg['from_name'] ?? 'ZMA website') . " <$from>",
-        "To: <$to>",
-        'Reply-To: ' . $quoteName($replyName) . " <$replyTo>",
-        'Subject: ' . $enc($subject),
-        'Message-ID: <' . bin2hex(random_bytes(12)) . "@$domain>",
-        'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: base64',
-    ];
-    fwrite($s, implode("\r\n", $headers) . "\r\n\r\n" . chunk_split(base64_encode($body), 76, "\r\n") . ".\r\n");
-    $cmd(null, 250);
-    fwrite($s, "QUIT\r\n");
-    fclose($s);
 }

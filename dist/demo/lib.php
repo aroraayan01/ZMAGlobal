@@ -3,7 +3,7 @@
 declare(strict_types=1);
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const DEMO_MINUTES = 15;   // how long one demo session lasts after the sign-up form
+const DEMO_MINUTES = 60;   // how long one demo session lasts after the sign-up (1 hour)
 
 // Settings live OUTSIDE the website folder, next to zma-mail.php:
 //   /home/USER/zma-demo-db.php   (site in /home/USER/public_html)
