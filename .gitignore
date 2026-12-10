@@ -6,3 +6,5 @@ node_modules/
 Thumbs.db
 zma-mail.php
 zma-form-data/
+zma-demo-db.php
+zma-demo-cache/

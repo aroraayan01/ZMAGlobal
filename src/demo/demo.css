@@ -347,3 +347,26 @@ td.num, th.num { text-align: right; }
 .mp-m.free { font-weight: 600; color: var(--accent); }
 .mp-m.on { background: var(--accent); color: #fff; }
 .mp-note { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
+
+/* sign-up gate */
+.gate-wrap { display: grid; place-items: start center; padding: 34px 16px 60px; }
+.gate { width: min(640px, 100%); padding: 26px 28px; }
+.gate h1 { font-size: 22px; margin: 0 0 6px; font-weight: 600; }
+.gate .hint { margin-bottom: 18px; }
+.gate-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; }
+.gate-grid .full { grid-column: 1 / -1; }
+.gate .opt { font-weight: 400; color: var(--muted); }
+.gate .err { background: var(--red-soft); padding: 10px 12px; border-radius: 8px; margin: 0 0 14px; }
+.gate-ended { background: #fff3c4; color: #5c4400; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin: 0 0 16px; }
+.gate-ended a { color: inherit; font-weight: 600; }
+.code-row { display: flex; align-items: flex-end; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+.code-row img { display: block; border-radius: 8px; border: 1px solid var(--line); user-select: none; }
+.code-row .field { flex: 1; min-width: 160px; }
+.code-row .control { letter-spacing: .3em; font-weight: 600; }
+.code-new { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.gate-legal { font-size: 12px; color: var(--muted); margin: 14px 0 0; text-align: right; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 560px) {
+  .gate { padding: 20px 16px; }
+  .gate-grid { grid-template-columns: minmax(0, 1fr); }
+}

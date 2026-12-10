@@ -74,19 +74,20 @@ The single-file version (`zma-single.html`) has no server to post to, so it show
 
 ## Free demo account (demo/)
 
-`zmaglobal.app/demo/` is a working copy of the ZMA search platform with real data for one month and a few countries. Everything else is shown as locked ("Global Plan").
+`zmaglobal.app/demo/` is a working copy of the ZMA search platform with real data: one month for a few countries (each country/operation can cover a different month, e.g. US exports are December 2025). Everything else is shown as locked ("Global Plan"), and every Global Plan link goes to the enquiry form.
 
-- `src/demo/index.php` is the page, `api.php` does the searching, `lib.php` is shared, and `demo.js` / `demo.css` are the front end. It needs PHP 8 with the `pdo_sqlite` extension (standard on cPanel).
-- The data is one SQLite file **outside the website folder**: `zma-demo-data/zma-demo.sqlite`, next to `zma-mail.php` (for a site in `/home/USER/public_html`, that is `/home/USER/zma-demo-data/zma-demo.sqlite`). The web server must be able to read it and write to `zma-demo-data/cache/`.
-- The free countries, operations (imports/exports) and month come from the database itself, so new data unlocks itself. The data table shows only the platform's columns that a country's files actually have.
-- Visitors see summaries and rankings for a whole search, but can page through only the first 1,000 rows (`MAX_ROWS` in `api.php`), at most 100 at a time, and each IP is limited to 150 requests per 5 minutes. Downloads and exports show a Global Plan message.
+- **Sign-up first.** Visitors fill in name, company, email (phone and country optional) and type a 5-digit code shown as a picture. Sign-ups are saved in the `zma_demo_leads` table. The code is light protection against casual bots, not a real CAPTCHA.
+- **15 minutes.** A demo session lasts 15 minutes from sign-up (`DEMO_MINUTES` in `lib.php`). There is no visible countdown; afterwards the server refuses searches and the page says the session has ended. Filling in the form again starts a new one.
+- **Limits.** Visitors see summaries and rankings for a whole search but can page through only the first 1,000 rows (`MAX_ROWS` in `api.php`), at most 100 at a time; each IP gets 150 requests per 5 minutes and 10 sign-up attempts an hour. Downloads and exports are disabled.
+- **Files.** `src/demo/index.php` is the page and the sign-up form, `api.php` does the searching, `lib.php` is shared, `demo.js` / `demo.css` are the front end. PHP 8 with `pdo_mysql`.
+- **Database.** MySQL. Connection details go in `zma-demo-db.php` **outside the website folder**, next to `zma-mail.php` (template: `zma-demo-db.sample.php`). The demo keeps a small cache in a `zma-demo-cache` folder next to it, which the web server must be able to write to. All tables start with `zma_demo_`.
+- The free countries, operations and months come from the database itself, so new data unlocks itself. The data table shows only the platform's columns that a country's files actually have. Data without values (US exports) is ranked by number of records.
 
-### Building the database
+### Loading or updating the data
 
-```
-php tools/import.php <folder of .xlsx files> zma-demo.sqlite --month=2026-01
-```
-
-Files are recognised by name: the country (SRI LANKA, BANGLADESH, PHILIPPINES, MEXICO, USA) and IMP or EXP, e.g. `ALL IMP BANGLADESH JAN 2026.xlsx`. Each country's columns are mapped to the platform's in `$MAPPERS` in `tools/import.php`; a new country needs a mapper there. Contact details (emails, phone numbers, street addresses) are never imported. Sri Lankan values come in several currencies and are converted to USD at approximate rates (`FX` in the same file).
-
-Upload the result to `zma-demo-data/zma-demo.sqlite` on the server, then run `php demo/api.php warm` from the website folder once, so the first visitor to each country doesn't wait for its totals to be worked out.
+1. Put the spreadsheets in one folder and build the data file:
+   `php tools/import.php <folder of .xlsx files> zma-demo.sqlite`
+   Files are recognised by name: the country (SRI LANKA, BANGLADESH, PHILIPPINES, MEXICO, USA), IMP or EXP, and the month (e.g. `ALL EXP USA DEC 2025-1.xlsx`). Several files for one country and operation are combined. Each country's columns are mapped to the platform's in `$MAPPERS` in `tools/import.php`; a new country needs a mapper there. Contact details (emails, phone numbers, street addresses) are never imported. Sri Lankan values are converted to USD at approximate rates (`FX`).
+2. Turn it into MySQL import files: `php tools/export-mysql.php zma-demo.sqlite <output folder>`. This writes `zma-demo-01.sql.gz`, `zma-demo-02.sql.gz`, ... (about 15 MB each).
+3. In phpMyAdmin, select the database and import the parts **in order** (Import tab, one file at a time). Part 01 replaces the old demo tables (not the sign-ups); the last part adds the indexes and takes the longest.
+4. Optional: `php demo/api.php warm` from the website folder pre-computes each country's default search.

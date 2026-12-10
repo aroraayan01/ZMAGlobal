@@ -10,6 +10,8 @@
   // Everything that offers the full plan leads to the enquiry form.
   var PLAN_URL = '../index.html#contact';
   var LOCK_TAG = ' · Global Plan';
+  var U = CONFIG.user || { name: 'Demo User', company: 'Demo Company', email: '', country: '' };
+  function initials(n) { return String(n || 'D U').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
 
   var COUNTRIES = ['Argentina', 'Armenia', 'Bangladesh', 'Bolivia', 'Botswana', 'Burundi', 'Cameroon', 'Chile',
     'Colombia', 'Costa Rica', 'Directory United Kingdom', 'Dominican Republic', 'Ecuador', 'Ethiopia',
@@ -60,6 +62,17 @@
     return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   }
   function demoMonth() { return CONFIG.month || ''; }
+  // Each free country/operation covers its own month (US exports, for example, are December).
+  function monthFor(country, op) { return (CONFIG.months || {})[country + '|' + op] || demoMonth(); }
+  function formMonth() { var f = state.form; return f.country && f.operation ? monthFor(f.country, f.operation) : demoMonth(); }
+  // "January 2026 (United States exports: December 2025)"
+  function coverageText() {
+    var main = demoMonth(), other = [];
+    Object.keys(CONFIG.months || {}).forEach(function (k) {
+      if (CONFIG.months[k] !== main) { var p = k.split('|'); other.push(p[0] + ' ' + p[1].toLowerCase() + ': ' + monthName(CONFIG.months[k])); }
+    });
+    return monthName(main) + (other.length ? ' (' + other.join('; ') + ')' : '');
+  }
   function freeOps(country) { return (CONFIG.countries || {})[country] || []; }
   function isUnlocked(country, op) { var ops = freeOps(country); return ops.length > 0 && (!op || ops.indexOf(op) >= 0); }
   function freeList() {
@@ -134,6 +147,7 @@
     Object.keys(CONFIG.countries || {}).forEach(function (c) {
       var op = isUnlocked(c, 'Imports') ? 'Imports' : freeOps(c)[0];
       var hs = (CONFIG.examples || {})[c + '|' + op];
+      m = monthFor(c, op);
       if (list.length < 4) list.push({ country: c, operation: op, start: m, end: m, criteria: 'HS Code', chips: hs ? [hs] : [], date: new Date().toISOString() });
     });
     store(false, list);
@@ -141,16 +155,16 @@
   }
 
   // ---------------------------------------------------------------- modal + toast
-  function modal(title, bodyHtml, actions) {
+  function modal(title, bodyHtml, actions, locked) {
     var back = document.createElement('div');
     back.className = 'modal-back';
     back.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
-      '<div class="modal-head"><h3>' + esc(title) + '</h3><button type="button" aria-label="Close" data-close>&times;</button></div>' +
+      '<div class="modal-head"><h3>' + esc(title) + '</h3>' + (locked ? '' : '<button type="button" aria-label="Close" data-close>&times;</button>') + '</div>' +
       '<div class="modal-body">' + bodyHtml + '</div>' +
       '<div class="modal-foot">' + (actions || '<button class="btn" type="button" data-close>Close</button>') + '</div></div>';
     function close() { back.remove(); document.removeEventListener('keydown', onKey); }
-    function onKey(e) { if (e.key === 'Escape') close(); }
-    back.addEventListener('click', function (e) { if (e.target === back || e.target.closest('[data-close]')) close(); });
+    function onKey(e) { if (e.key === 'Escape' && !locked) close(); }
+    back.addEventListener('click', function (e) { if (!locked && (e.target === back || e.target.closest('[data-close]'))) close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(back);
     var first = back.querySelector('.modal-foot .btn');
@@ -166,9 +180,20 @@
   function lockedMessage(what) {
     modal('Available on the Global Plan',
       '<p><b>' + esc(what) + '</b> isn\'t included in the demo.</p>' +
-      '<p>The demo includes ' + esc(monthName(demoMonth())) + ' for ' + esc(freeList()) + '. The Global Plan covers all ' +
+      '<p>The demo includes ' + esc(coverageText()) + ' for ' + esc(freeList()) + '. The Global Plan covers all ' +
       COUNTRIES.length + ' countries, imports and exports, and every month available.</p>', PLAN_BUTTONS);
   }
+  // The demo session (15 minutes from sign-up) is over: nothing more can be searched.
+  var ended = false;
+  function endSession() {
+    if (ended) return;
+    ended = true;
+    closePicker();
+    modal('Your demo session has ended',
+      '<p>Thanks for trying ZMA. To keep searching every country and month, and to download results, get the Global Plan.</p>',
+      '<a class="btn" href="./">Start again</a><a class="btn btn-primary" href="' + PLAN_URL + '">Get the Global Plan</a>', true);
+  }
+  if (CONFIG.seconds_left > 0) setTimeout(endSession, CONFIG.seconds_left * 1000);
   var toastTimer;
   function toast(msg) {
     var t = document.querySelector('.toast');
@@ -220,7 +245,7 @@
         monthField('start', 'Start', f.start) +
         monthField('end', 'End', f.end) +
       '</div>' +
-      (m ? '<p class="demo-note">The demo covers ' + esc(monthName(m)) + ' for ' + esc(freeList()) + '. Other countries and months are on the <a href="' + PLAN_URL + '">Global Plan</a>.</p>' :
+      (m ? '<p class="demo-note">The demo covers ' + esc(coverageText()) + ' for ' + esc(freeList()) + '. Other countries and months are on the <a href="' + PLAN_URL + '">Global Plan</a>.</p>' :
         '<p class="demo-note">The demo data is being updated. Please check back shortly.</p>') +
       '<div class="row2">' +
         '<div class="field"><label for="f-crit">Criteria</label><select class="control" id="f-crit"' + (f.operation ? '' : ' disabled') + '>' + options(crits, f.criteria) + '</select></div>' +
@@ -247,7 +272,7 @@
     var shown = picker && picker.which === which;
     closePicker();
     if (shown) return;
-    var start = state.form[which] || demoMonth() || ym(new Date());
+    var start = state.form[which] || formMonth() || ym(new Date());
     picker = { which: which, year: +start.split('-')[0], el: document.createElement('div') };
     picker.el.className = 'mp-pop';
     picker.el.setAttribute('role', 'dialog');
@@ -256,7 +281,7 @@
     drawPicker();
   }
   function drawPicker() {
-    var y = picker.year, chosen = state.form[picker.which], free = demoMonth();
+    var y = picker.year, chosen = state.form[picker.which], free = formMonth();
     picker.el.innerHTML = '<div class="mp-head"><button type="button" data-mpy="-1" aria-label="Previous year">' + ICON.prev + '</button><b>' + y +
       '</b><button type="button" data-mpy="1" aria-label="Next year">' + ICON.next + '</button></div><div class="mp-grid">' +
       MONTHS.map(function (name, i) {
@@ -272,7 +297,7 @@
     if ((t = e.target.closest('[data-mpy]'))) { picker.year += +t.getAttribute('data-mpy'); drawPicker(); return; }
     if ((t = e.target.closest('[data-mpm]'))) {
       var v = t.getAttribute('data-mpm');
-      if (v !== demoMonth()) { closePicker(); lockedMessage(monthName(v)); return; }
+      if (v !== formMonth()) { closePicker(); lockedMessage(monthName(v)); return; }
       state.form[picker.which] = v;
       var input = document.getElementById('f-' + picker.which);
       if (input) input.value = monthLabel(v);
@@ -293,7 +318,7 @@
       if (f.country) {
         // Imports first, like the platform.
         if (!f.operation || !isUnlocked(f.country, f.operation)) f.operation = isUnlocked(f.country, 'Imports') ? 'Imports' : freeOps(f.country)[0];
-        f.start = f.end = demoMonth();
+        f.start = f.end = monthFor(f.country, f.operation);
         if (!f.criteria || CRITERIA[f.operation].indexOf(f.criteria) < 0) f.criteria = 'HS Code';
       }
       state.error = '';
@@ -307,6 +332,7 @@
         return;
       }
       f.operation = e.target.value;
+      if (f.operation) f.start = f.end = monthFor(f.country, f.operation);   // months always follow the choice
       if (CRITERIA[f.operation] && CRITERIA[f.operation].indexOf(f.criteria) < 0) { f.criteria = 'HS Code'; f.chips = []; }
       renderSearch();
     });
@@ -355,13 +381,14 @@
     if (!f.country) state.error = 'Choose a country.';
     else if (!f.operation) state.error = 'Choose Imports or Exports.';
     if (state.error) { state.result = null; renderSearch(); return; }
-    f.start = f.end = demoMonth();
+    f.start = f.end = monthFor(f.country, f.operation);
     var params = JSON.parse(JSON.stringify(f));
     state.loading = true;
     renderSearch();
     api('search', params).then(function (res) {
       state.loading = false;
       if (!res.ok) {
+        if (res.error === 'expired' || res.error === 'no_access') { state.loading = false; renderSearch(); endSession(); return; }
         if (res.error === 'locked') lockedMessage(f.country + ' ' + f.operation.toLowerCase());
         state.error = ERRORS[res.error] || ERRORS.server;
         state.result = null;
@@ -370,7 +397,7 @@
       }
       res.params = params;
       state.result = res;
-      if (!res.ranking[state.sub]) state.sub = 'hs';
+      if (!res.ranking[state.sub]) state.sub = Object.keys(res.ranking)[0] || 'hs';
       state.rankSort = { key: 'value', dir: -1 };
       state.data = { page: 0, size: state.data.size, sort: 'date', dir: 'asc', col: '', q: '', rows: null, columns: [], total: 0, more: false, loading: false, error: '' };
       renderSearch();
@@ -419,7 +446,9 @@
   function rankingHtml(r) {
     var sub = state.sub;
     var op = r.params.operation;
-    var valLabel = label('value', op);
+    var byCount = r.rank_by === 'count';
+    var fmt = byCount ? num : money;
+    var valLabel = byCount ? 'Records' : label('value', op);
     var names = { hs: 'HS Code', company: label('company', op), partner: label('partner', op), customs: 'Customs' };
     var rk = r.ranking[sub];
     var rows = rk.rows;
@@ -437,7 +466,7 @@
     }
     var table = '<table><thead><tr>' + th('label', names[sub]) + (sub === 'hs' ? th('desc', 'HS Code Description') : '') + th('value', valLabel, 'num') + '</tr></thead><tbody>' +
       sorted.map(function (x) {
-        return '<tr><td title="' + esc(x.label) + '">' + esc(x.label) + '</td>' + (sub === 'hs' ? '<td title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' : '') + '<td class="num">' + money(x.value) + '</td></tr>';
+        return '<tr><td title="' + esc(x.label) + '">' + esc(x.label) + '</td>' + (sub === 'hs' ? '<td title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' : '') + '<td class="num">' + fmt(x.value) + '</td></tr>';
       }).join('') + '</tbody></table>';
     var count = rk.count + ' ' + (rk.count === 1 ? 'result' : 'results') + (rk.count > rows.length ? ', top ' + rows.length + ' shown' : '');
 
@@ -449,7 +478,7 @@
           '<select id="chart-type" aria-label="Chart type">' + [['horizontal', 'Horizontal'], ['vertical', 'Vertical'], ['pie', 'Pie']].map(function (o) {
             return '<option value="' + o[0] + '"' + (state.chartType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
           '<button class="icon-btn" type="button" id="chart-dl" disabled title="Not available in the demo">' + ICON.down + '</button></div></div>' +
-          '<div class="chart" id="chart">' + chartSvg(top, names[sub].toUpperCase(), valLabel) + '</div></div>' +
+          '<div class="chart" id="chart">' + chartSvg(top, names[sub].toUpperCase(), valLabel, fmt) + '</div></div>' +
         '<div class="card"><div class="panel-head"><h3>' + esc(count) + '</h3><button class="icon-btn" type="button" id="table-dl" disabled title="Not available in the demo">' + ICON.down + '</button></div>' +
           '<div class="tbl-wrap">' + table + '</div></div>' +
       '</div>';
@@ -458,7 +487,9 @@
   var PIE = ['#4f4be1', '#6f6cf0', '#8e8cf4', '#aeacf8', '#3a36b5', '#2b2890', '#5b8def', '#83aef4', '#b0cdf8', '#c9c8fb', '#d3d3df'];
   function trunc(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
-  function chartSvg(items, axisTitle, valLabel) {
+  function chartSvg(items, axisTitle, valLabel, fmt) {
+    fmt = fmt || money;
+    var short = fmt === money ? moneyShort : function (v) { return v >= 1000 ? moneyShort(v) : String(Math.round(v)); };
     var max = Math.max.apply(null, items.map(function (i) { return i.value; })) || 1;
     var nice = niceMax(max);
     var type = state.chartType;
@@ -474,7 +505,7 @@
         var large = a > Math.PI ? 1 : 0;
         var d = items.length === 1 ? 'M' + cx + ' ' + (cy - rad) + 'a' + rad + ' ' + rad + ' 0 1 1 -0.01 0z'
           : 'M' + cx + ' ' + cy + 'L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + rad + ' ' + rad + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'Z';
-        return '<path d="' + d + '" fill="' + PIE[idx % PIE.length] + '" stroke="#fff" stroke-width="1.5"><title>' + esc(it.label) + ': ' + esc(money(it.value)) + ' (' + (it.value / total * 100).toFixed(1) + '%)</title></path>';
+        return '<path d="' + d + '" fill="' + PIE[idx % PIE.length] + '" stroke="#fff" stroke-width="1.5"><title>' + esc(it.label) + ': ' + esc(fmt(it.value)) + ' (' + (it.value / total * 100).toFixed(1) + '%)</title></path>';
       }).join('');
       var legend = items.map(function (it, idx) {
         return '<g transform="translate(320,' + (24 + idx * 24) + ')"><rect width="12" height="12" rx="2" fill="' + PIE[idx % PIE.length] + '"/><text x="18" y="10" font-size="11" fill="#3b4152">' + esc(trunc(it.label, 30)) + ' · ' + (it.value / total * 100).toFixed(1) + '%</text></g>';
@@ -483,21 +514,21 @@
     }
     if (type === 'vertical') {
       var W = 600, H = 340, L = 56, B = 110, T = 20, bw = (W - L - 20) / items.length;
-      out += grid(nice, function (v) { var y = T + (H - T - B) * (1 - v / nice); return '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y + '" y2="' + y + '" stroke="#e8e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" text-anchor="end" fill="#6b7180">' + moneyShort(v) + '</text>'; });
+      out += grid(nice, function (v) { var y = T + (H - T - B) * (1 - v / nice); return '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y + '" y2="' + y + '" stroke="#e8e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" text-anchor="end" fill="#6b7180">' + short(v) + '</text>'; });
       items.forEach(function (it, i) {
         var h = (H - T - B) * it.value / nice, x = L + i * bw + bw * 0.18, y = H - B - h;
-        out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * 0.64).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" fill="#4f4be1" rx="2"><title>' + esc(it.label) + ': ' + esc(money(it.value)) + '</title></rect>';
+        out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * 0.64).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" fill="#4f4be1" rx="2"><title>' + esc(it.label) + ': ' + esc(fmt(it.value)) + '</title></rect>';
         out += '<text transform="translate(' + (x + bw * 0.32).toFixed(1) + ',' + (H - B + 12) + ') rotate(-40)" font-size="10" text-anchor="end" fill="#3b4152">' + esc(trunc(it.label, 22)) + '</text>';
       });
       return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(axisTitle) + ' by value">' + out + '</svg><div class="legend"><i></i>' + esc(valLabel) + '</div>';
     }
     var rowH = 26, Lh = 190, Wd = 600, top = 26, Hh = top + items.length * rowH + 30;
     out += '<text x="' + (Lh - 6) + '" y="14" font-size="10" text-anchor="end" fill="#3b4152">' + esc(axisTitle) + '</text>';
-    out += grid(nice, function (v) { var x = Lh + (Wd - Lh - 24) * v / nice; return '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (Hh - 26) + '" stroke="#e8e8f0"/><text x="' + x + '" y="' + (Hh - 10) + '" font-size="10" text-anchor="middle" fill="#6b7180">' + moneyShort(v) + '</text>'; });
+    out += grid(nice, function (v) { var x = Lh + (Wd - Lh - 24) * v / nice; return '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (Hh - 26) + '" stroke="#e8e8f0"/><text x="' + x + '" y="' + (Hh - 10) + '" font-size="10" text-anchor="middle" fill="#6b7180">' + short(v) + '</text>'; });
     items.forEach(function (it, i) {
       var y = top + i * rowH, w = (Wd - Lh - 24) * it.value / nice;
       out += '<text x="' + (Lh - 6) + '" y="' + (y + rowH / 2 + 4) + '" font-size="10.5" text-anchor="end" fill="#3b4152">' + esc(trunc(it.label, 30)) + '</text>';
-      out += '<rect x="' + Lh + '" y="' + (y + 5) + '" width="' + Math.max(1, w).toFixed(1) + '" height="' + (rowH - 10) + '" fill="#4f4be1" rx="2"><title>' + esc(it.label) + ': ' + esc(money(it.value)) + '</title></rect>';
+      out += '<rect x="' + Lh + '" y="' + (y + 5) + '" width="' + Math.max(1, w).toFixed(1) + '" height="' + (rowH - 10) + '" fill="#4f4be1" rx="2"><title>' + esc(it.label) + ': ' + esc(fmt(it.value)) + '</title></rect>';
     });
     return '<svg viewBox="0 0 ' + Wd + ' ' + Hh + '" role="img" aria-label="' + esc(axisTitle) + ' by value">' + out + '</svg><div class="legend"><i></i>' + esc(valLabel) + '</div>';
   }
@@ -517,7 +548,10 @@
     renderResults(false, true);
     api('data', r.params, { page: d.page, size: d.size, sort: d.sort, dir: d.dir, col: d.col, q: d.q }).then(function (res) {
       d.loading = false;
-      if (!res.ok) { d.error = ERRORS[res.error] || ERRORS.server; renderResults(); return; }
+      if (!res.ok) {
+        if (res.error === 'expired' || res.error === 'no_access') { endSession(); return; }
+        d.error = ERRORS[res.error] || ERRORS.server; renderResults(); return;
+      }
       d.rows = res.rows; d.columns = res.columns; d.total = res.total; d.more = res.more; d.page = res.page;
       renderResults(false, true);
     }).catch(function () { d.loading = false; d.error = 'We could not reach the server.'; renderResults(); });
@@ -689,7 +723,7 @@
     if ((t = e.target.closest('[data-repeat]'))) {
       var x = list[+t.getAttribute('data-repeat')];
       if (!isUnlocked(x.country, x.operation)) { lockedMessage(x.country + ' ' + x.operation.toLowerCase()); return; }
-      state.form = { country: x.country, operation: x.operation, start: demoMonth(), end: demoMonth(), criteria: x.criteria, chips: x.chips.slice() };
+      state.form = { country: x.country, operation: x.operation, start: monthFor(x.country, x.operation), end: monthFor(x.country, x.operation), criteria: x.criteria, chips: x.chips.slice() };
       state.result = null;
       location.hash = '#/';
       toast('Search parameters loaded. Press Search to run it.');
@@ -711,25 +745,24 @@
     var today = new Date();
     app.innerHTML = '<div class="card box">' +
       '<div class="page-title"><h1>My Profile</h1></div>' +
-      '<div class="big-avatar">DU</div><p class="hint">Choose a JPG, JPEG, PNG, WEBP, or SVG file (max. 2 MB). Recommended size for a logo: 137 × 50 px.</p>' +
+      '<div class="big-avatar">' + esc(initials(U.name)) + '</div><p class="hint">Choose a JPG, JPEG, PNG, WEBP, or SVG file (max. 2 MB). Recommended size for a logo: 137 × 50 px.</p>' +
       '<div class="profile">' +
         '<div><h2>My Information</h2>' +
-          '<input class="control" value="Demo" readonly aria-label="First name">' +
-          '<input class="control" value="User" readonly aria-label="Last name">' +
-          '<input class="control" value="demo@zmaglobal.app" readonly aria-label="Email">' +
-          '<input class="control" value="United States" readonly aria-label="Country">' +
+          '<input class="control" value="' + esc(U.name) + '" readonly aria-label="Name">' +
+          '<input class="control" value="' + esc(U.email) + '" readonly aria-label="Email">' +
+          '<input class="control" value="' + esc(U.country || '-') + '" readonly aria-label="Country">' +
           '<h2 class="mt">Update My Password</h2>' +
           '<input class="control" type="password" placeholder="New Password" disabled aria-label="New password">' +
           '<input class="control" type="password" placeholder="Repeat New Password" disabled aria-label="Repeat new password">' +
           '<p class="hint">The demo account has no password.</p>' +
         '</div>' +
         '<div><h2>My Profile Details</h2>' +
-          '<input class="control" value="Demo Company" readonly aria-label="Company">' +
+          '<input class="control" value="' + esc(U.company) + '" readonly aria-label="Company">' +
           '<input class="control" value="English" readonly aria-label="Language">' +
           '<input class="control" value="Manager" readonly aria-label="Role">' +
           '<input class="control" value="Commercial or marketing" readonly aria-label="Department">' +
           '<h2 class="mt">Subscription Information <span class="badge demo">Demo</span></h2>' +
-          '<div class="sub-row"><span>Plan</span><span>Demo: ' + esc(monthName(demoMonth()) || 'one month') + ', ' + esc(freeList()) + '</span></div>' +
+          '<div class="sub-row"><span>Plan</span><span>Free demo, one month of data</span></div>' +
           '<div class="sub-row"><span>Start Date</span><span>' + esc(today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
           '<div class="sub-row"><span>Full access</span><a class="btn btn-primary btn-sm" href="' + PLAN_URL + '">Get the Global Plan</a></div>' +
           '<div class="sub-row"><span>Terms of Use</span><a class="btn btn-sm" href="../terms.html">View</a></div>' +

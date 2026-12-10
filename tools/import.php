@@ -122,6 +122,11 @@ $MAPPERS = [
         'customs' => strip_code($r['unloading_port']), 'company_id' => '', 'company' => s($r['consignee_name']), 'partner' => strip_code($r['country']),
         'qty' => f($r['quantity']), 'unit' => s($r['quantity_unit']), 'hs' => hs($r['hs_code']), 'hs_desc' => '', 'value' => f($r['cif']),
         'product' => s($r['product_desc']), 'counterpart' => s($r['shipper_name']), 'route' => US_MODE[s($r['mode_of_transportation'])] ?? ''],
+    // US export records (AES) carry no HS code, no value and no buyer name.
+    'United States|Exports' => fn($r) => ['date' => d($r['departure_date']) ?: d($r['record_date']), 'decl' => s($r['bill_of_lading_number']),
+        'customs' => s($r['us_port']), 'company_id' => '', 'company' => s($r['shipper_name']), 'partner' => s($r['destination']),
+        'qty' => f($r['item_quantity']), 'unit' => s($r['item_quantity_units']), 'hs' => '', 'hs_desc' => '', 'value' => 0.0,
+        'product' => s($r['item_description']), 'counterpart' => '', 'route' => ''],
 ];
 
 function identify(string $file): ?array {
@@ -130,7 +135,12 @@ function identify(string $file): ?array {
         : (str_contains($n, 'PHILIPPINES') ? 'Philippines' : (str_contains($n, 'MEXICO') ? 'Mexico'
         : (preg_match('/\bUSA\b/', $n) ? 'United States' : null))));
     if (!$country) return null;
-    return [$country, str_contains($n, 'EXP') ? 'Exports' : 'Imports'];
+    // The month comes from the name too, e.g. "DEC 2025" or "JAN 2026"; otherwise --month.
+    $months = ['JAN' => 1, 'FEB' => 2, 'MAR' => 3, 'APR' => 4, 'MAY' => 5, 'JUN' => 6, 'JUL' => 7, 'AUG' => 8,
+        'SEP' => 9, 'OCT' => 10, 'NOV' => 11, 'DEC' => 12];
+    $month = preg_match('/\b(' . implode('|', array_keys($months)) . ')[A-Z]*\s*(\d{4})\b/', $n, $m)
+        ? sprintf('%s-%02d', $m[2], $months[$m[1]]) : null;
+    return [$country, str_contains($n, 'EXP') ? 'Exports' : 'Imports', $month];
 }
 
 // ------------------------------------------------------------------ streaming .xlsx reader
@@ -210,7 +220,7 @@ $db->exec('CREATE TABLE records (id INTEGER PRIMARY KEY, country TEXT, op TEXT, 
     company TEXT, partner TEXT, qty REAL, unit TEXT, hs TEXT, hs6 TEXT, value REAL, product TEXT, counterpart TEXT, route TEXT)');
 $db->exec('CREATE TABLE hs_descs (country TEXT, op TEXT, hs TEXT, d TEXT, PRIMARY KEY (country, op, hs)) WITHOUT ROWID');
 $db->exec('CREATE TABLE hs6_descs (hs6 TEXT PRIMARY KEY, d TEXT) WITHOUT ROWID');
-$db->exec('CREATE TABLE coverage (country TEXT, op TEXT, rows INTEGER, fields TEXT, top_hs TEXT, PRIMARY KEY (country, op))');
+$db->exec('CREATE TABLE coverage (country TEXT, op TEXT, rows INTEGER, fields TEXT, top_hs TEXT, month TEXT, PRIMARY KEY (country, op))');
 $db->exec('CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)');
 $ins = $db->prepare('INSERT INTO records (country, op, ' . implode(', ', $FIELDS) . ') VALUES (?, ?, ' . rtrim(str_repeat('?, ', count($FIELDS)), ', ') . ')');
 
@@ -222,7 +232,8 @@ $hs6map = [];   // hs6 => English description (from Mexico's files, which have o
 foreach ($files as $file) {
     $id = identify(basename($file));
     if (!$id || !isset($MAPPERS[$id[0] . '|' . $id[1]])) { echo 'skipped (not recognised): ', basename($file), "\n"; continue; }
-    [$country, $op] = $id;
+    [$country, $op, $fileMonth] = $id;
+    $fileMonth ??= $month;
     $map = $MAPPERS[$country . '|' . $op];
     $t0 = microtime(true);
     $keys = null; $n = 0; $skipped = 0; $filled = array_fill_keys(array_merge($FIELDS, ['hs_desc']), 0);
@@ -259,8 +270,16 @@ foreach ($files as $file) {
         if (++$n % 50000 === 0) { $db->commit(); $db->beginTransaction(); echo "  $country $op: $n rows\r"; }
     }
     $db->commit();
-    $coverage[$country . '|' . $op] = [$country, $op, $n, $filled];
-    printf("%s %s: %d rows, %d skipped, %d with no value, %.0fs\n", $country, $op, $n, $skipped, $n - $filled['value'], microtime(true) - $t0);
+    // Several files can feed one country/operation (e.g. a month of US imports split in two).
+    $key = $country . '|' . $op;
+    if (isset($coverage[$key])) {
+        $coverage[$key][2] += $n;
+        foreach ($filled as $k => $c) $coverage[$key][3][$k] += $c;
+        if ($coverage[$key][4] !== $fileMonth) echo "  note: $key has files for {$coverage[$key][4]} and $fileMonth; using {$coverage[$key][4]}\n";
+    } else {
+        $coverage[$key] = [$country, $op, $n, $filled, $fileMonth];
+    }
+    printf("%s %s %s: %d rows, %d skipped, %d with no value, %.0fs\n", $country, $op, $fileMonth, $n, $skipped, $n - $filled['value'], microtime(true) - $t0);
 }
 
 echo "writing HS descriptions...\n";
@@ -281,16 +300,20 @@ $db->exec('CREATE INDEX i_date ON records (country, op, date)');
 
 // Which platform columns each country/operation has (shown if at least 1% of rows fill them).
 // top_hs: the most common 6-digit code, used for the demo's example searches.
-$cov = $db->prepare('INSERT INTO coverage VALUES (?, ?, ?, ?, ?)');
-foreach ($coverage as [$country, $op, $n, $filled]) {
+$cov = $db->prepare('INSERT INTO coverage VALUES (?, ?, ?, ?, ?, ?)');
+$monthCount = [];
+foreach ($coverage as [$country, $op, $n, $filled, $covMonth]) {
+    $monthCount[$covMonth] = ($monthCount[$covMonth] ?? 0) + 1;
     $have = array_keys(array_filter($filled, fn($c) => $n && $c / $n >= 0.01));
     $where = 'country = ' . $db->quote($country) . ' AND op = ' . $db->quote($op);
     $with6 = (int) $db->query("SELECT COUNT(*) FROM records r JOIN hs6_descs h ON h.hs6 = r.hs6 WHERE $where")->fetchColumn();
     if ($n && $with6 / $n >= 0.01) { $have[] = 'hs6_desc'; $have[] = 'hs_desc'; }
     $top = (string) $db->query("SELECT hs6 FROM records WHERE $where AND hs6 <> '' GROUP BY hs6 ORDER BY COUNT(*) DESC LIMIT 1")->fetchColumn();
-    $cov->execute([$country, $op, $n, json_encode(array_values(array_unique($have))), $top]);
+    $cov->execute([$country, $op, $n, json_encode(array_values(array_unique($have))), $top, $covMonth]);
 }
-$db->prepare('INSERT INTO meta VALUES (?, ?)')->execute(['month', $month]);
+// The month most countries cover; each country/operation also has its own in coverage.month.
+arsort($monthCount);
+$db->prepare('INSERT INTO meta VALUES (?, ?)')->execute(['month', (string) (array_key_first($monthCount) ?? $month)]);
 $db->prepare('INSERT INTO meta VALUES (?, ?)')->execute(['built', gmdate('c')]);
 $db->exec('ANALYZE');
 $db = null;
