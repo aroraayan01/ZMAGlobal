@@ -1,4 +1,11 @@
-<!doctype html>
+<?php
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+header('Cache-Control: no-cache');
+header('X-Robots-Tag: noindex');
+$config = demo_config();
+$json = json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+?><!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -11,7 +18,7 @@
 </head>
 <body>
 
-<div class="strip">You're using a demo account with sample data.<a href="../index.html#pricing">Get the Global Plan</a></div>
+<div class="strip">You're using a free demo account with one month of data.<a href="../index.html#pricing">Get the Global Plan</a></div>
 
 <header class="top">
   <div class="top-in">
@@ -49,8 +56,8 @@
 
 <main id="app"><div class="spinner" aria-label="Loading"></div></main>
 
-<noscript><p style="text-align:center">The demo needs JavaScript.</p></noscript>
-<script src="sample-data.js"></script>
+<noscript><p class="empty">The demo needs JavaScript.</p></noscript>
+<script type="application/json" id="demo-config"><?= $json ?></script>
 <script src="demo.js"></script>
 </body>
 </html>

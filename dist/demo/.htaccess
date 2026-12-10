@@ -1,0 +1,7 @@
+# The demo is PHP; the site root's .htaccess serves index.html.
+DirectoryIndex index.php
+
+# lib.php is only included by the other two.
+<Files "lib.php">
+  Require all denied
+</Files>

@@ -1,12 +1,38 @@
 /* ZMA demo account: search, ranking, data table, saved parameters and profile.
-   All data comes from window.ZMA_DATA (sample-data.js). Nothing is sent anywhere. */
+   Searches run on the server (api.php). The free countries and month come from the
+   page (#demo-config), which reads them from the demo database. */
 (function () {
   'use strict';
 
-  var D = window.ZMA_DATA;
+  var CONFIG = JSON.parse(document.getElementById('demo-config').textContent || '{}');
   var app = document.getElementById('app');
-  var SAVED_KEY = 'zma-demo-saved-v2';
+  var SAVED_KEY = 'zma-demo-saved-v3';
   var PLAN_URL = '../index.html#pricing';
+  var LOCK_TAG = ' · Global Plan';
+
+  var COUNTRIES = ['Argentina', 'Armenia', 'Bangladesh', 'Bolivia', 'Botswana', 'Burundi', 'Cameroon', 'Chile',
+    'Colombia', 'Costa Rica', 'Directory United Kingdom', 'Dominican Republic', 'Ecuador', 'Ethiopia',
+    'European Union', 'Ghana', 'India', 'Indonesia', 'Ivory Coast', 'Kazakhstan', 'Kenya', 'Lesotho', 'Malawi',
+    'Malaysia', 'Mexico', 'Mongolia', 'Namibia', 'Nicaragua', 'Nigeria', 'Pakistan', 'Panama', 'Paraguay', 'Peru',
+    'Philippines', 'Russia', 'Rwanda', 'Sao Tome and Principe', 'Saudi Arabia', 'Spain Dua', 'Spain Intra',
+    'Sri Lanka', 'Tanzania', 'Turkey', 'Uganda', 'Ukraine', 'United Arab Emirates', 'United Kingdom',
+    'United Kingdom Stat', 'United States', 'Uruguay', 'Uzbekistan', 'Venezuela', 'Vietnam'];
+  var CRITERIA = {
+    Imports: ['HS Code', 'Importer', 'Country of Origin', 'Supplier or Brand'],
+    Exports: ['HS Code', 'Exporter', 'Country of Destination', 'Buyer']
+  };
+  // The platform's column names. Only the columns a country's data has are shown.
+  function label(field, op) {
+    var imp = op === 'Imports';
+    return {
+      date: 'Date', decl: imp ? 'Acceptance Number' : 'Declaration Number', customs: 'Customs',
+      company_id: imp ? 'Importer ID' : 'Exporter ID', company: imp ? 'Importer' : 'Exporter',
+      partner: imp ? 'Country of Origin' : 'Country of Destination', qty: 'Quantity', unit: 'Unit of Measure',
+      hs: 'HS Code', hs_desc: 'HS Code Description', value: imp ? 'US $ CIF' : 'US $ FOB',
+      product: 'Product Description', counterpart: imp ? 'Supplier or Brand' : 'Buyer', route: 'Transport Route',
+      hs6: '6 Digit HS Code', hs6_desc: '6 Digits HS Code Description'
+    }[field] || field;
+  }
 
   // ---------------------------------------------------------------- helpers
   function esc(s) {
@@ -23,22 +49,45 @@
     if (n >= 1e3) return Math.round(n / 1e3) + 'K';
     return String(Math.round(n));
   }
-  function num(n) { return Number(n).toLocaleString('de-DE'); }
+  function num(n) { return Number(n).toLocaleString('de-DE', { maximumFractionDigits: 3 }); }
+  function dmy(v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (v || ''); }
   function monthLabel(v) { if (!v) return ''; var p = v.split('-'); return p[1] + '/' + p[0]; }
-  function ym(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
-  // The demo covers exactly one month (set in sample-data.js).
-  function latestMonth() { return D.demo.month; }
   function monthName(v) {
+    if (!v) return '';
     var p = v.split('-');
     return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   }
-  var LOCK_TAG = ' · Global Plan';
+  function demoMonth() { return CONFIG.month || ''; }
+  function freeOps(country) { return (CONFIG.countries || {})[country] || []; }
+  function isUnlocked(country, op) { var ops = freeOps(country); return ops.length > 0 && (!op || ops.indexOf(op) >= 0); }
+  function freeList() {
+    var c = Object.keys(CONFIG.countries || {});
+    return c.length > 1 ? c.slice(0, -1).join(', ') + ' and ' + c[c.length - 1] : c[0] || 'no countries yet';
+  }
   function store(get, value) {
     try {
       if (get) return JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
       localStorage.setItem(SAVED_KEY, JSON.stringify(value));
     } catch (e) { return null; }
   }
+  function query(p, extra) {
+    var q = ['country=' + encodeURIComponent(p.country), 'op=' + encodeURIComponent(p.operation),
+      'criteria=' + encodeURIComponent(p.criteria || 'HS Code')];
+    (p.chips || []).forEach(function (c) { q.push('chips[]=' + encodeURIComponent(c)); });
+    Object.keys(extra || {}).forEach(function (k) { q.push(k + '=' + encodeURIComponent(extra[k])); });
+    return q.join('&');
+  }
+  function api(action, p, extra) {
+    return fetch('api.php?action=' + action + '&' + query(p, extra), { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); });
+  }
+  var ERRORS = {
+    locked: 'That search is not part of the demo.',
+    rate_limited: 'Too many searches in a short time. Please wait a minute and try again.',
+    no_data: 'The demo data is being updated. Please try again shortly.',
+    server: 'Something went wrong on our side. Please try again.'
+  };
+
   var ICON = {
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg>',
@@ -57,27 +106,30 @@
   };
 
   // ---------------------------------------------------------------- state
+  function blankForm() { return { country: '', operation: '', start: '', end: '', criteria: '', chips: [] }; }
   var state = {
-    form: { country: '', operation: '', start: '', end: '', criteria: '', chips: [] },
-    noticeClosed: false,
-    result: null,
+    form: blankForm(),
+    result: null,         // { params, cards, ranking, fields, max_rows }
+    loading: false,
     tab: 'ranking',
     sub: 'hs',
     chartType: 'horizontal',
     rankSort: { key: 'value', dir: -1 },
-    data: { page: 0, size: 10, col: '', q: '', sortKey: 'sort', sortDir: 1 },
+    data: { page: 0, size: 10, sort: 'date', dir: 'asc', col: '', q: '', rows: null, columns: [], total: 0, more: false, loading: false, error: '' },
     saved: { q: '', country: '', criteria: '', operation: '', page: 0, size: 10 },
     error: ''
   };
 
+  // Saved Parameters start with one example per free country, using its most common HS code.
   function seedSaved() {
     var list = store(true);
     if (list) return list;
-    var m = latestMonth();
-    var examples = ['84279000', '63026000', '85414300'];
-    // One example per free country, so every saved search works in the demo.
-    list = Object.keys(D.demo.countries).slice(0, 3).map(function (c, i) {
-      return { country: c, operation: D.demo.countries[c][0], start: m, end: m, criteria: 'HS Code', chips: [examples[i]], date: new Date().toISOString() };
+    var m = demoMonth();
+    list = [];
+    Object.keys(CONFIG.countries || {}).forEach(function (c) {
+      var op = isUnlocked(c, 'Imports') ? 'Imports' : freeOps(c)[0];
+      var hs = (CONFIG.examples || {})[c + '|' + op];
+      if (list.length < 4) list.push({ country: c, operation: op, start: m, end: m, criteria: 'HS Code', chips: hs ? [hs] : [], date: new Date().toISOString() });
     });
     store(false, list);
     return list;
@@ -99,11 +151,18 @@
     var first = back.querySelector('.modal-foot .btn');
     if (first) first.focus();
   }
+  var PLAN_BUTTONS = '<button class="btn" type="button" data-close>Not now</button><a class="btn btn-primary" href="' + PLAN_URL + '">See the Global Plan</a>';
   function paywall(what) {
     modal('Available on the Global Plan',
       '<p>' + esc(what) + ' is part of the full ZMA account.</p>' +
-      '<p>The demo shows sample data so you can try the search, rankings and data table. With the Global Plan you search real trade records and download them.</p>',
-      '<button class="btn" type="button" data-close>Not now</button><a class="btn btn-primary" href="' + PLAN_URL + '">See the Global Plan</a>');
+      '<p>The demo lets you search one month of data for a few countries. With the Global Plan you search every country and month, and download the results.</p>',
+      PLAN_BUTTONS);
+  }
+  function lockedMessage(what) {
+    modal('Available on the Global Plan',
+      '<p><b>' + esc(what) + '</b> isn\'t included in the demo.</p>' +
+      '<p>The demo includes ' + esc(monthName(demoMonth())) + ' for ' + esc(freeList()) + '. The Global Plan covers all ' +
+      COUNTRIES.length + ' countries, imports and exports, and every month available.</p>', PLAN_BUTTONS);
   }
   var toastTimer;
   function toast(msg) {
@@ -121,24 +180,46 @@
       return '<option' + (v === selected ? ' selected' : '') + '>' + esc(v) + '</option>';
     }).join('');
   }
+  function countryOptions(selected) {
+    var free = COUNTRIES.filter(function (c) { return isUnlocked(c); });
+    // A free country that isn't in the platform's list still gets offered.
+    Object.keys(CONFIG.countries || {}).forEach(function (c) { if (free.indexOf(c) < 0) free.push(c); });
+    var locked = COUNTRIES.filter(function (c) { return !isUnlocked(c); });
+    function opt(c, isLocked) {
+      return '<option value="' + esc(c) + '"' + (c === selected ? ' selected' : '') + '>' + esc(c) + (isLocked ? LOCK_TAG : '') + '</option>';
+    }
+    return '<option value="">Select...</option>' +
+      (free.length ? '<optgroup label="Free in the demo">' + free.map(function (c) { return opt(c, false); }).join('') + '</optgroup>' : '') +
+      '<optgroup label="Global Plan only">' + locked.map(function (c) { return opt(c, true); }).join('') + '</optgroup>';
+  }
+  function operationOptions(country, selected) {
+    return '<option value="">Select...</option>' + ['Imports', 'Exports'].map(function (op) {
+      var isLocked = country && !isUnlocked(country, op);
+      return '<option value="' + op + '"' + (op === selected ? ' selected' : '') + '>' + op + (isLocked ? LOCK_TAG : '') + '</option>';
+    }).join('');
+  }
+  function placeholderFor(crit) {
+    if (crit === 'HS Code' || !crit) return 'Search by Keyword or HS Code';
+    return 'Search by ' + crit.toLowerCase();
+  }
 
   function formHtml() {
     var f = state.form;
-    var est = f.country && D.search && isEstimated(f.country) && !state.noticeClosed;
-    var crits = f.operation ? D.criteria[f.operation] : [];
+    var crits = f.operation ? CRITERIA[f.operation] : [];
     var chips = f.chips.length ? '<div class="chips"><b>' + esc(f.criteria || 'Search') + ':</b>' + f.chips.map(function (c, i) {
       return '<span class="chip">' + esc(c) + '<button type="button" data-chip="' + i + '" aria-label="Remove ' + esc(c) + '">' + ICON.x + '</button></span>';
     }).join('') + '</div>' : '';
     var hasAny = f.country || f.chips.length || state.result;
+    var m = demoMonth();
     return '<form class="card search" id="search-form" autocomplete="off" novalidate>' +
       '<div class="grid4">' +
         '<div class="field"><label for="f-country">Country</label><select class="control" id="f-country">' + countryOptions(f.country) + '</select></div>' +
         '<div class="field"><label for="f-op">Operation</label><select class="control" id="f-op"' + (f.country ? '' : ' disabled') + '>' + operationOptions(f.country, f.operation) + '</select></div>' +
-        '<div class="field"><label for="f-start">Start</label><input class="control" type="month" id="f-start" value="' + esc(f.start) + '" min="' + latestMonth() + '" max="' + latestMonth() + '" disabled></div>' +
-        '<div class="field"><label for="f-end">End</label><input class="control" type="month" id="f-end" value="' + esc(f.end) + '" min="' + latestMonth() + '" max="' + latestMonth() + '" disabled></div>' +
+        '<div class="field"><label for="f-start">Start</label><input class="control" type="month" id="f-start" value="' + esc(f.start) + '" min="' + m + '" max="' + m + '" disabled></div>' +
+        '<div class="field"><label for="f-end">End</label><input class="control" type="month" id="f-end" value="' + esc(f.end) + '" min="' + m + '" max="' + m + '" disabled></div>' +
       '</div>' +
-      '<p class="demo-note">The demo covers ' + esc(monthName(latestMonth())) + ' for ' + esc(freeList()) + '. Other countries and months are on the <a href="' + PLAN_URL + '">Global Plan</a>.</p>' +
-      (est ? '<div class="notice" role="note"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Estimated information based on data reported by partner countries<button type="button" id="notice-x" aria-label="Hide">' + ICON.x + '</button></div>' : '') +
+      (m ? '<p class="demo-note">The demo covers ' + esc(monthName(m)) + ' for ' + esc(freeList()) + '. Other countries and months are on the <a href="' + PLAN_URL + '">Global Plan</a>.</p>' :
+        '<p class="demo-note">The demo data is being updated. Please check back shortly.</p>') +
       '<div class="row2">' +
         '<div class="field"><label for="f-crit">Criteria</label><select class="control" id="f-crit"' + (f.operation ? '' : ' disabled') + '>' + options(crits, f.criteria) + '</select></div>' +
         '<div class="field kw"><label for="f-kw">&nbsp;</label><span class="kw-box"><input class="control" id="f-kw" placeholder="' + esc(placeholderFor(f.criteria)) + '"><button type="button" id="kw-add" aria-label="Add">' + ICON.search + '</button></span></div>' +
@@ -146,87 +227,45 @@
       (state.error ? '<p class="err" role="alert">' + esc(state.error) + '</p>' : '') +
       '<div class="actions">' +
         (hasAny ? '<button class="btn" type="button" id="save-params">' + ICON.bookmark + 'Save Parameters</button><button class="btn" type="button" id="clean">' + ICON.x + 'Clean Result</button>' : '') +
-        '<button class="btn btn-primary" type="submit">Search</button>' +
+        '<button class="btn btn-primary" type="submit"' + (state.loading ? ' disabled' : '') + '>' + (state.loading ? 'Searching…' : 'Search') + '</button>' +
       '</div>' +
     '</form>';
   }
-
-  // Free countries first, then everything else marked as Global Plan only.
-  function countryOptions(selected) {
-    var free = D.countries.filter(function (c) { return D.isUnlocked(c); });
-    var locked = D.countries.filter(function (c) { return !D.isUnlocked(c); });
-    function opt(c, isLocked) {
-      return '<option value="' + esc(c) + '"' + (c === selected ? ' selected' : '') + '>' + esc(c) + (isLocked ? LOCK_TAG : '') + '</option>';
-    }
-    return '<option value="">Select...</option>' +
-      '<optgroup label="Free in the demo">' + free.map(function (c) { return opt(c, false); }).join('') + '</optgroup>' +
-      '<optgroup label="Global Plan only">' + locked.map(function (c) { return opt(c, true); }).join('') + '</optgroup>';
-  }
-  function operationOptions(country, selected) {
-    return '<option value="">Select...</option>' + ['Imports', 'Exports'].map(function (op) {
-      var isLocked = country && !D.isUnlocked(country, op);
-      return '<option value="' + op + '"' + (op === selected ? ' selected' : '') + '>' + op + (isLocked ? LOCK_TAG : '') + '</option>';
-    }).join('');
-  }
-  function freeList() {
-    var c = Object.keys(D.demo.countries);
-    return c.length > 1 ? c.slice(0, -1).join(', ') + ' and ' + c[c.length - 1] : c[0] || 'no countries';
-  }
-  function lockedMessage(what) {
-    modal('Available on the Global Plan',
-      '<p><b>' + esc(what) + '</b> isn\'t included in the demo.</p>' +
-      '<p>The demo includes ' + esc(monthName(latestMonth())) + ' for ' + esc(freeList()) + '. The Global Plan covers all ' +
-      D.countries.length + ' countries, imports and exports, and every month available.</p>',
-      '<button class="btn" type="button" data-close>Not now</button><a class="btn btn-primary" href="' + PLAN_URL + '">See the Global Plan</a>');
-  }
-
-  function placeholderFor(crit) {
-    if (crit === 'HS Code' || !crit) return 'Search by Keyword or HS Code';
-    return 'Search by ' + crit.toLowerCase().replace('hs code', 'HS code');
-  }
-  function isEstimated(country) { return ['India', 'Vietnam', 'Bangladesh', 'Nigeria', 'Saudi Arabia', 'United Arab Emirates', 'Malaysia'].indexOf(country) >= 0; }
 
   function bindForm() {
     var f = state.form;
     var form = document.getElementById('search-form');
     document.getElementById('f-country').addEventListener('change', function (e) {
       var picked = e.target.value;
-      if (picked && !D.isUnlocked(picked)) {
-        e.target.value = f.country;
-        lockedMessage(picked);
-        return;
-      }
+      if (picked && !isUnlocked(picked)) { e.target.value = f.country; lockedMessage(picked); return; }
       f.country = picked;
       if (f.country) {
-        if (!f.operation || !D.isUnlocked(f.country, f.operation)) f.operation = D.demo.countries[f.country][0];
-        f.start = latestMonth();
-        f.end = latestMonth();
-        if (!f.criteria || D.criteria[f.operation].indexOf(f.criteria) < 0) f.criteria = 'HS Code';
+        // Imports first, like the platform.
+        if (!f.operation || !isUnlocked(f.country, f.operation)) f.operation = isUnlocked(f.country, 'Imports') ? 'Imports' : freeOps(f.country)[0];
+        f.start = f.end = demoMonth();
+        if (!f.criteria || CRITERIA[f.operation].indexOf(f.criteria) < 0) f.criteria = 'HS Code';
       }
-      state.noticeClosed = false;
       state.error = '';
       renderSearch();
     });
     document.getElementById('f-op').addEventListener('change', function (e) {
-      if (e.target.value && !D.isUnlocked(f.country, e.target.value)) {
+      if (e.target.value && !isUnlocked(f.country, e.target.value)) {
         var op = e.target.value;
         e.target.value = f.operation;
         lockedMessage(f.country + ' ' + op.toLowerCase());
         return;
       }
       f.operation = e.target.value;
-      if (D.criteria[f.operation] && D.criteria[f.operation].indexOf(f.criteria) < 0) { f.criteria = 'HS Code'; f.chips = []; }
+      if (CRITERIA[f.operation] && CRITERIA[f.operation].indexOf(f.criteria) < 0) { f.criteria = 'HS Code'; f.chips = []; }
       renderSearch();
     });
     document.getElementById('f-crit').addEventListener('change', function (e) { f.criteria = e.target.value; f.chips = []; renderSearch(); });
-    document.getElementById('f-start').addEventListener('change', function (e) { f.start = e.target.value; });
-    document.getElementById('f-end').addEventListener('change', function (e) { f.end = e.target.value; });
     var kw = document.getElementById('f-kw');
     function addChip() {
       var v = kw.value.trim();
       if (!v) return false;
       if (!f.criteria) f.criteria = 'HS Code';
-      if (f.chips.indexOf(v) < 0) f.chips.push(v);
+      if (f.chips.indexOf(v) < 0 && f.chips.length < 10) f.chips.push(v);
       kw.value = '';
       return true;
     }
@@ -238,12 +277,10 @@
       var b = e.target.closest('[data-chip]');
       if (b) { f.chips.splice(+b.getAttribute('data-chip'), 1); renderSearch(); }
     });
-    var nx = document.getElementById('notice-x');
-    if (nx) nx.addEventListener('click', function () { state.noticeClosed = true; renderSearch(); });
     var save = document.getElementById('save-params');
     if (save) save.addEventListener('click', function () {
       addChip();
-      if (!f.country || !f.operation || !f.start || !f.end) { state.error = 'Choose a country, operation and dates before saving.'; renderSearch(); return; }
+      if (!f.country || !f.operation) { state.error = 'Choose a country and operation before saving.'; renderSearch(); return; }
       var list = seedSaved();
       list.unshift({ country: f.country, operation: f.operation, start: f.start, end: f.end, criteria: f.criteria || 'HS Code', chips: f.chips.slice(), date: new Date().toISOString() });
       store(false, list.slice(0, 50));
@@ -252,7 +289,7 @@
     });
     var clean = document.getElementById('clean');
     if (clean) clean.addEventListener('click', function () {
-      state.form = { country: '', operation: '', start: '', end: '', criteria: '', chips: [] };
+      state.form = blankForm();
       state.result = null;
       state.error = '';
       renderSearch();
@@ -267,56 +304,52 @@
   function runSearch() {
     var f = state.form;
     state.error = '';
-    if (f.country && f.operation && !D.isUnlocked(f.country, f.operation)) { lockedMessage(f.country + ' ' + f.operation.toLowerCase()); return; }
-    f.start = f.end = latestMonth();
+    if (f.country && f.operation && !isUnlocked(f.country, f.operation)) { lockedMessage(f.country + ' ' + f.operation.toLowerCase()); return; }
     if (!f.country) state.error = 'Choose a country.';
     else if (!f.operation) state.error = 'Choose Imports or Exports.';
-    else if (!f.start || !f.end) state.error = 'Choose a start and end month.';
-    else if (f.start > f.end) state.error = 'The start month must be before the end month.';
-    else {
-      var a = f.start.split('-').map(Number), b = f.end.split('-').map(Number);
-      if ((b[0] - a[0]) * 12 + (b[1] - a[1]) >= 12) state.error = 'The demo searches up to 12 months at a time.';
-    }
     if (state.error) { state.result = null; renderSearch(); return; }
-    app.querySelector('#results').innerHTML = '<div class="spinner" aria-label="Searching"></div>';
-    setTimeout(function () {
-      var res = D.search({ country: f.country, operation: f.operation, start: f.start, end: f.end, criteria: f.criteria || 'HS Code', chips: f.chips });
-      state.result = summarise(res.records, f.operation);
-      state.result.params = JSON.parse(JSON.stringify(f));
-      state.data.page = 0;
-      state.data.q = '';
+    f.start = f.end = demoMonth();
+    var params = JSON.parse(JSON.stringify(f));
+    state.loading = true;
+    renderSearch();
+    api('search', params).then(function (res) {
+      state.loading = false;
+      if (!res.ok) {
+        if (res.error === 'locked') lockedMessage(f.country + ' ' + f.operation.toLowerCase());
+        state.error = ERRORS[res.error] || ERRORS.server;
+        state.result = null;
+        renderSearch();
+        return;
+      }
+      res.params = params;
+      state.result = res;
+      if (!res.ranking[state.sub]) state.sub = 'hs';
+      state.rankSort = { key: 'value', dir: -1 };
+      state.data = { page: 0, size: state.data.size, sort: 'date', dir: 'asc', col: '', q: '', rows: null, columns: [], total: 0, more: false, loading: false, error: '' };
       renderSearch();
-    }, 450);
-  }
-
-  function summarise(records, op) {
-    var total = 0, decl = {}, comp = {}, part = {};
-    records.forEach(function (r) { total += r.value; decl[r.decl] = 1; comp[r.company] = 1; part[r.partner] = 1; });
-    var imports = op === 'Imports';
-    return {
-      op: op,
-      records: records,
-      cif: imports ? total : total * 1.07,
-      fob: imports ? total * 0.93 : total,
-      declarations: Object.keys(decl).length,
-      companies: Object.keys(comp).length,
-      destinations: Object.keys(part).length
-    };
+      if (state.tab === 'data') loadData();
+    }).catch(function () {
+      state.loading = false;
+      state.error = 'We could not reach the server. Please check your connection and try again.';
+      renderSearch();
+    });
   }
 
   // ---------------------------------------------------------------- results
   function statsHtml(r) {
-    function card(label, icon, val) {
-      return '<div class="card stat"><div class="stat-top">' + label + icon + '</div><div class="stat-val" title="' + esc(val) + '">' + esc(val) + '</div></div>';
+    function card(lbl, icon, val) {
+      return '<div class="card stat"><div class="stat-top">' + lbl + icon + '</div><div class="stat-val" title="' + esc(val) + '">' + esc(val) + '</div></div>';
     }
     var na = 'N/A';
+    var imp = r && r.params.operation === 'Imports';
+    var has = function (f) { return r && r.fields.indexOf(f) >= 0; };
     return '<div class="stats">' +
-      card('CIF', ICON.dollar, r ? money(r.cif) : na) +
-      card('FOB', ICON.usd, r ? money(r.fob) : na) +
-      card('Declarations', ICON.doc, r ? String(r.declarations) : na) +
-      card('Companies', ICON.building, r ? String(r.companies) : na) +
-      card('Destinations', ICON.plane, r ? String(r.destinations) : na) +
-      card('Total Records', ICON.file, r ? String(r.records.length) : na) +
+      card('CIF', ICON.dollar, r && imp && has('value') ? money(r.cards.value) : na) +
+      card('FOB', ICON.usd, r && !imp && has('value') ? money(r.cards.value) : na) +
+      card('Declarations', ICON.doc, has('decl') ? num(r.cards.declarations) : na) +
+      card('Companies', ICON.building, r ? num(r.cards.companies) : na) +
+      card('Destinations', ICON.plane, has('partner') ? num(r.cards.destinations) : na) +
+      card('Total Records', ICON.file, r ? num(r.cards.total) : na) +
     '</div>';
   }
 
@@ -325,53 +358,43 @@
     var head = '<div class="results-head"><div class="tabs" role="tablist">' +
       '<button class="tab" role="tab" type="button" data-tab="ranking" aria-selected="' + (state.tab === 'ranking') + '">' + ICON.chart + 'Ranking</button>' +
       '<button class="tab" role="tab" type="button" data-tab="data" aria-selected="' + (state.tab === 'data') + '">' + ICON.table + 'Data</button>' +
-      '</div><button class="btn btn-green" type="button" id="download-all"' + (r && r.records.length ? '' : ' disabled') + '>' + ICON.sheet + 'Download Data Results</button></div>';
+      '</div><button class="btn btn-green" type="button" id="download-all"' + (r && r.cards.total ? '' : ' disabled') + '>' + ICON.sheet + 'Download Data Results</button></div>';
     var body;
-    if (!r) body = statsHtml(null) + '<div class="empty">' + ICON.find + 'Perform a search to obtain results</div>';
-    else if (!r.records.length) body = statsHtml(r) + '<div class="empty">' + ICON.find + 'No records match this search. Try another code or company.<br><small>Tip: in the demo, any HS code works, for example 84279000 or 6302.</small></div>';
+    if (state.loading) body = statsHtml(null) + '<div class="spinner" aria-label="Searching"></div>';
+    else if (!r) body = statsHtml(null) + '<div class="empty">' + ICON.find + 'Perform a search to obtain results</div>';
+    else if (!r.cards.total) body = statsHtml(r) + '<div class="empty">' + ICON.find + 'No records match this search. Try another HS code or name.</div>';
     else body = statsHtml(r) + (state.tab === 'ranking' ? rankingHtml(r) : dataHtml(r));
     return head + body;
   }
 
   var SUBS = [['hs', 'HS Code'], ['company', 'Companies'], ['partner', 'Country'], ['customs', 'Customs']];
 
-  function aggregate(records, key) {
-    var map = {};
-    records.forEach(function (r) {
-      var k = r[key];
-      if (!map[k]) map[k] = { label: k, value: 0, desc: key === 'hs' ? r.hsDesc : '' };
-      map[k].value += r.value;
-    });
-    return Object.keys(map).map(function (k) { return map[k]; });
-  }
-
   function rankingHtml(r) {
     var sub = state.sub;
-    var key = sub;
-    var imports = r.op === 'Imports';
-    var valLabel = imports ? 'US $ CIF' : 'US $ FOB';
-    var names = { hs: 'HS Code', company: imports ? 'Importer' : 'Exporter', partner: imports ? 'Country of Origin' : 'Country of Destination', customs: 'Customs' };
-    var rows = aggregate(r.records, key);
-    var byValue = rows.slice().sort(function (a, b) { return b.value - a.value; });
-    var top = byValue.slice(0, 10);
-    var rest = byValue.slice(10).reduce(function (s, x) { return s + x.value; }, 0);
-    if (rest > 0) top.push({ label: 'Others', value: rest });
+    var op = r.params.operation;
+    var valLabel = label('value', op);
+    var names = { hs: 'HS Code', company: label('company', op), partner: label('partner', op), customs: 'Customs' };
+    var rk = r.ranking[sub];
+    var rows = rk.rows;
+    var top = rows.slice(0, 10).map(function (x) { return { label: x.label, value: x.value }; });
+    if (rk.others > 0) top.push({ label: 'Others', value: rk.others });
 
     var sk = state.rankSort;
     var sorted = rows.slice().sort(function (a, b) {
       var x = a[sk.key], y = b[sk.key];
       return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sk.dir;
     });
-    function th(k, label, cls) {
+    function th(k, text, cls) {
       var arrow = sk.key === k ? (sk.dir > 0 ? ' &#9650;' : ' &#9660;') : '';
-      return '<th' + (cls ? ' class="' + cls + '"' : '') + '><button type="button" data-rsort="' + k + '">' + esc(label) + arrow + '</button></th>';
+      return '<th' + (cls ? ' class="' + cls + '"' : '') + '><button type="button" data-rsort="' + k + '">' + esc(text) + arrow + '</button></th>';
     }
     var table = '<table><thead><tr>' + th('label', names[sub]) + (sub === 'hs' ? th('desc', 'HS Code Description') : '') + th('value', valLabel, 'num') + '</tr></thead><tbody>' +
       sorted.map(function (x) {
-        return '<tr><td title="' + esc(x.label) + '">' + esc(x.label) + '</td>' + (sub === 'hs' ? '<td>' + esc(x.desc) + '</td>' : '') + '<td class="num">' + money(x.value) + '</td></tr>';
+        return '<tr><td title="' + esc(x.label) + '">' + esc(x.label) + '</td>' + (sub === 'hs' ? '<td title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' : '') + '<td class="num">' + money(x.value) + '</td></tr>';
       }).join('') + '</tbody></table>';
+    var count = rk.count + ' ' + (rk.count === 1 ? 'result' : 'results') + (rk.count > rows.length ? ', top ' + rows.length + ' shown' : '');
 
-    return '<div class="subtabs" role="tablist">' + SUBS.map(function (s) {
+    return '<div class="subtabs" role="tablist">' + SUBS.filter(function (s) { return r.ranking[s[0]]; }).map(function (s) {
         return '<button class="subtab" role="tab" type="button" data-sub="' + s[0] + '" aria-selected="' + (sub === s[0]) + '">' + s[1] + '</button>';
       }).join('') + '</div>' +
       '<div class="rank">' +
@@ -380,13 +403,12 @@
             return '<option value="' + o[0] + '"' + (state.chartType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
           '<button class="icon-btn" type="button" id="chart-dl" title="Download chart">' + ICON.down + '</button></div></div>' +
           '<div class="chart" id="chart">' + chartSvg(top, names[sub].toUpperCase(), valLabel) + '</div></div>' +
-        '<div class="card"><div class="panel-head"><h3>' + rows.length + ' ' + (rows.length === 1 ? 'result' : 'results') + '</h3><button class="icon-btn" type="button" id="table-dl" title="Download table">' + ICON.down + '</button></div>' +
+        '<div class="card"><div class="panel-head"><h3>' + esc(count) + '</h3><button class="icon-btn" type="button" id="table-dl" title="Download table">' + ICON.down + '</button></div>' +
           '<div class="tbl-wrap">' + table + '</div></div>' +
       '</div>';
   }
 
   var PIE = ['#4f4be1', '#6f6cf0', '#8e8cf4', '#aeacf8', '#3a36b5', '#2b2890', '#5b8def', '#83aef4', '#b0cdf8', '#c9c8fb', '#d3d3df'];
-
   function trunc(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   function chartSvg(items, axisTitle, valLabel) {
@@ -414,12 +436,11 @@
     }
     if (type === 'vertical') {
       var W = 600, H = 340, L = 56, B = 110, T = 20, bw = (W - L - 20) / items.length;
-      out += grid(nice, function (v, i) { var y = T + (H - T - B) * (1 - v / nice); return '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y + '" y2="' + y + '" stroke="#e8e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" text-anchor="end" fill="#6b7180">' + moneyShort(v) + '</text>'; });
+      out += grid(nice, function (v) { var y = T + (H - T - B) * (1 - v / nice); return '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y + '" y2="' + y + '" stroke="#e8e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" text-anchor="end" fill="#6b7180">' + moneyShort(v) + '</text>'; });
       items.forEach(function (it, i) {
         var h = (H - T - B) * it.value / nice, x = L + i * bw + bw * 0.18, y = H - B - h;
         out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * 0.64).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" fill="#4f4be1" rx="2"><title>' + esc(it.label) + ': ' + esc(money(it.value)) + '</title></rect>';
-        var lx = x + bw * 0.32, ly = H - B + 12;
-        out += '<text transform="translate(' + lx.toFixed(1) + ',' + ly + ') rotate(-40)" font-size="10" text-anchor="end" fill="#3b4152">' + esc(trunc(it.label, 22)) + '</text>';
+        out += '<text transform="translate(' + (x + bw * 0.32).toFixed(1) + ',' + (H - B + 12) + ') rotate(-40)" font-size="10" text-anchor="end" fill="#3b4152">' + esc(trunc(it.label, 22)) + '</text>';
       });
       return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(axisTitle) + ' by value">' + out + '</svg><div class="legend"><i></i>' + esc(valLabel) + '</div>';
     }
@@ -440,48 +461,57 @@
   }
   function grid(max, fn) { var s = ''; for (var i = 0; i <= 4; i++) s += fn(max * i / 4, i); return s; }
 
+  // ---------------------------------------------------------------- data tab (rows come from the server a page at a time)
+  function loadData() {
+    var r = state.result, d = state.data;
+    if (!r) return;
+    d.loading = true;
+    d.error = '';
+    renderResults(false, true);
+    api('data', r.params, { page: d.page, size: d.size, sort: d.sort, dir: d.dir, col: d.col, q: d.q }).then(function (res) {
+      d.loading = false;
+      if (!res.ok) { d.error = ERRORS[res.error] || ERRORS.server; renderResults(); return; }
+      d.rows = res.rows; d.columns = res.columns; d.total = res.total; d.more = res.more; d.page = res.page;
+      renderResults(false, true);
+    }).catch(function () { d.loading = false; d.error = 'We could not reach the server.'; renderResults(); });
+  }
+
   function dataHtml(r) {
-    var cols = D.columns[r.op];
-    var d = state.data;
-    var rows = r.records;
-    if (d.q) {
-      var q = d.q.toLowerCase();
-      rows = rows.filter(function (rec) {
-        if (d.col) return String(rec[d.col]).toLowerCase().indexOf(q) >= 0;
-        return cols.some(function (c) { return String(rec[c[0]]).toLowerCase().indexOf(q) >= 0; });
-      });
-    }
-    if (d.sortKey) {
-      var k = d.sortKey === 'date' ? 'sort' : d.sortKey;
-      rows = rows.slice().sort(function (a, b) {
-        var x = a[k], y = b[k];
-        return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d.sortDir;
-      });
-    }
-    var pages = Math.max(1, Math.ceil(rows.length / d.size));
-    if (d.page >= pages) d.page = pages - 1;
-    var from = d.page * d.size, slice = rows.slice(from, from + d.size);
+    var d = state.data, op = r.params.operation;
+    var cols = d.columns.length ? d.columns : r.fields;
+    if (d.rows === null && !d.loading && !d.error) { setTimeout(loadData, 0); }
     var head = cols.map(function (c) {
-      var key = c[0] === 'date' ? 'sort' : c[0];
-      var arrow = d.sortKey === key ? (d.sortDir > 0 ? ' &#9650;' : ' &#9660;') : '';
-      return '<th' + (c[2] ? ' class="num"' : '') + '><button type="button" data-dsort="' + key + '">' + esc(c[1]) + arrow + '</button></th>';
+      var arrow = d.sort === c ? (d.dir === 'asc' ? ' &#9650;' : ' &#9660;') : '';
+      var numeric = c === 'qty' || c === 'value';
+      return '<th' + (numeric ? ' class="num"' : '') + '><button type="button" data-dsort="' + c + '">' + esc(label(c, op)) + arrow + '</button></th>';
     }).join('');
-    var body = slice.map(function (rec) {
-      return '<tr>' + cols.map(function (c) {
-        var v = rec[c[0]];
-        if (c[2] === 'money') v = money(v);
-        else if (c[2] === 'num') v = num(v);
-        return '<td' + (c[2] ? ' class="num"' : '') + ' title="' + esc(v) + '">' + esc(v) + '</td>';
+    var body;
+    if (d.loading || d.rows === null) body = '<tr><td colspan="' + cols.length + '"><div class="spinner" aria-label="Loading"></div></td></tr>';
+    else if (d.error) body = '<tr><td colspan="' + cols.length + '" class="empty">' + esc(d.error) + '</td></tr>';
+    else body = d.rows.map(function (row) {
+      return '<tr>' + row.map(function (v, i) {
+        var c = cols[i];
+        if (c === 'value') v = money(v || 0);
+        else if (c === 'qty') v = num(v || 0);
+        else if (c === 'date') v = dmy(v);
+        var numeric = c === 'qty' || c === 'value';
+        return '<td' + (numeric ? ' class="num"' : '') + ' title="' + esc(v) + '">' + esc(v) + '</td>';
       }).join('') + '</tr>';
     }).join('') || '<tr><td colspan="' + cols.length + '" class="empty">No rows match this filter.</td></tr>';
+    var pages = Math.max(1, Math.ceil(d.total / d.size));
+    var from = d.page * d.size;
+    var shown = d.rows ? d.rows.length : 0;
     return '<div class="card data">' +
       '<div class="data-tools"><select id="d-col" aria-label="Filter column"><option value="">Filters: all columns</option>' +
-        cols.map(function (c) { return '<option value="' + c[0] + '"' + (d.col === c[0] ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') +
+        cols.filter(function (c) { return c !== 'qty' && c !== 'value'; }).map(function (c) {
+          return '<option value="' + c + '"' + (d.col === c ? ' selected' : '') + '>' + esc(label(c, op)) + '</option>'; }).join('') +
       '</select><input class="control" id="d-q" placeholder="Select a filter column, then search..." value="' + esc(d.q) + '"></div>' +
       '<div class="tbl-wrap"><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
-      '<div class="pager">Rows per page <select id="d-size">' + [10, 20, 50, 100].map(function (n) {
-        return '<option' + (n === d.size ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
-        '<span>' + (rows.length ? (from + 1) + '-' + Math.min(from + d.size, rows.length) : 0) + ' of ' + rows.length + '</span>' +
+      '<div class="pager">' +
+        (d.more ? '<span class="pager-note">The demo shows the first ' + num(r.max_rows) + ' rows of ' + num(r.cards.total) + '. <a href="' + PLAN_URL + '">See them all</a></span>' : '') +
+        'Rows per page <select id="d-size">' + [10, 20, 50, 100].map(function (n) {
+          return '<option' + (n === d.size ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
+        '<span>' + (shown ? (from + 1) + '-' + (from + shown) : 0) + ' of ' + num(d.total) + '</span>' +
         '<span><button type="button" data-page="first" aria-label="First page"' + (d.page ? '' : ' disabled') + '>&laquo;</button>' +
         '<button type="button" data-page="prev" aria-label="Previous page"' + (d.page ? '' : ' disabled') + '>&lsaquo;</button>' +
         '<button type="button" data-page="next" aria-label="Next page"' + (d.page < pages - 1 ? '' : ' disabled') + '>&rsaquo;</button>' +
@@ -500,50 +530,35 @@
         state.rankSort = state.rankSort.key === k ? { key: k, dir: -state.rankSort.dir } : { key: k, dir: k === 'value' ? -1 : 1 };
         renderResults(); return;
       }
+      var d = state.data;
       if ((t = e.target.closest('[data-dsort]'))) {
         var dk = t.getAttribute('data-dsort');
-        if (state.data.sortKey === dk) state.data.sortDir = -state.data.sortDir; else { state.data.sortKey = dk; state.data.sortDir = 1; }
-        renderResults(); return;
+        if (d.sort === dk) d.dir = d.dir === 'asc' ? 'desc' : 'asc'; else { d.sort = dk; d.dir = 'asc'; }
+        d.page = 0; loadData(); return;
       }
       if ((t = e.target.closest('[data-page]'))) {
-        var p = t.getAttribute('data-page'), d = state.data;
-        var total = filteredCount();
-        var last = Math.max(0, Math.ceil(total / d.size) - 1);
+        var p = t.getAttribute('data-page');
+        var last = Math.max(0, Math.ceil(d.total / d.size) - 1);
         d.page = p === 'first' ? 0 : p === 'prev' ? Math.max(0, d.page - 1) : p === 'next' ? Math.min(last, d.page + 1) : last;
-        renderResults(); return;
+        loadData(); return;
       }
       if (e.target.closest('#download-all')) { paywall('Downloading search results'); return; }
       if (e.target.closest('#table-dl')) { paywall('Downloading ranking tables'); return; }
       if (e.target.closest('#chart-dl')) { downloadChart(); return; }
     });
     box.addEventListener('change', function (e) {
+      var d = state.data;
       if (e.target.id === 'chart-type') { state.chartType = e.target.value; renderResults(); }
-      else if (e.target.id === 'd-size') { state.data.size = +e.target.value; state.data.page = 0; renderResults(); }
-      else if (e.target.id === 'd-col') { state.data.col = e.target.value; state.data.page = 0; renderResults(); }
+      else if (e.target.id === 'd-size') { d.size = +e.target.value; d.page = 0; loadData(); }
+      else if (e.target.id === 'd-col') { d.col = e.target.value; d.page = 0; if (d.q) loadData(); }
     });
     var timer;
     box.addEventListener('input', function (e) {
       if (e.target.id !== 'd-q') return;
       clearTimeout(timer);
       var v = e.target.value;
-      timer = setTimeout(function () {
-        state.data.q = v.trim();
-        state.data.page = 0;
-        renderResults();
-        var q = document.getElementById('d-q');
-        if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
-      }, 250);
+      timer = setTimeout(function () { state.data.q = v.trim(); state.data.page = 0; loadData(); }, 450);
     });
-  }
-  function filteredCount() {
-    var r = state.result, d = state.data;
-    if (!r) return 0;
-    if (!d.q) return r.records.length;
-    var cols = D.columns[r.op], q = d.q.toLowerCase();
-    return r.records.filter(function (rec) {
-      if (d.col) return String(rec[d.col]).toLowerCase().indexOf(q) >= 0;
-      return cols.some(function (c) { return String(rec[c[0]]).toLowerCase().indexOf(q) >= 0; });
-    }).length;
   }
   function downloadChart() {
     var svg = document.querySelector('#chart svg');
@@ -566,10 +581,15 @@
     bindForm();
     renderResults(true);
   }
-  function renderResults(fresh) {
+  // keepFocus: after a data reload, put the cursor back in the filter box.
+  function renderResults(fresh, keepFocus) {
     var box = document.getElementById('results');
+    if (!box) return;
+    var hadFocus = keepFocus && document.activeElement && document.activeElement.id === 'd-q';
     box.innerHTML = resultsHtml();
     if (fresh) bindResults();
+    var q = document.getElementById('d-q');
+    if (q && (hadFocus || (keepFocus && state.data.q))) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
   }
 
   function renderSaved() {
@@ -624,8 +644,8 @@
     var list = seedSaved(), t;
     if ((t = e.target.closest('[data-repeat]'))) {
       var x = list[+t.getAttribute('data-repeat')];
-      if (!D.isUnlocked(x.country, x.operation)) { lockedMessage(x.country + ' ' + x.operation.toLowerCase()); return; }
-      state.form = { country: x.country, operation: x.operation, start: latestMonth(), end: latestMonth(), criteria: x.criteria, chips: x.chips.slice() };
+      if (!isUnlocked(x.country, x.operation)) { lockedMessage(x.country + ' ' + x.operation.toLowerCase()); return; }
+      state.form = { country: x.country, operation: x.operation, start: demoMonth(), end: demoMonth(), criteria: x.criteria, chips: x.chips.slice() };
       state.result = null;
       location.hash = '#/';
       toast('Search parameters loaded. Press Search to run it.');
@@ -665,7 +685,7 @@
           '<input class="control" value="Manager" readonly aria-label="Role">' +
           '<input class="control" value="Commercial or marketing" readonly aria-label="Department">' +
           '<h2 class="mt">Subscription Information <span class="badge demo">Demo</span></h2>' +
-          '<div class="sub-row"><span>Plan</span><span>Demo account, sample data</span></div>' +
+          '<div class="sub-row"><span>Plan</span><span>Demo: ' + esc(monthName(demoMonth()) || 'one month') + ', ' + esc(freeList()) + '</span></div>' +
           '<div class="sub-row"><span>Start Date</span><span>' + esc(today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
           '<div class="sub-row"><span>Full access</span><a class="btn btn-primary btn-sm" href="' + PLAN_URL + '">Get the Global Plan</a></div>' +
           '<div class="sub-row"><span>Terms of Use</span><a class="btn btn-sm" href="../terms.html">View</a></div>' +

@@ -71,3 +71,22 @@ Setting it up on the server (needs PHP 8):
 Enquiries and the rate-limit file are kept in `zma-form-data/` next to `zma-mail.php` (change with `data_dir`). Spam protection: a hidden honeypot field, a 3-second minimum fill time, 3 per email address and 60 in total per hour, and posts from other websites are refused. If the email cannot be sent the visitor is told to call, WhatsApp or email instead, and the enquiry is still in `enquiries.csv`; the reason is in the PHP error log.
 
 The single-file version (`zma-single.html`) has no server to post to, so it shows the email/phone/WhatsApp card instead of the form. If `formEndpoint` is left empty, the website does the same.
+
+## Free demo account (demo/)
+
+`zmaglobal.app/demo/` is a working copy of the ZMA search platform with real data for one month and a few countries. Everything else is shown as locked ("Global Plan").
+
+- `src/demo/index.php` is the page, `api.php` does the searching, `lib.php` is shared, and `demo.js` / `demo.css` are the front end. It needs PHP 8 with the `pdo_sqlite` extension (standard on cPanel).
+- The data is one SQLite file **outside the website folder**: `zma-demo-data/zma-demo.sqlite`, next to `zma-mail.php` (for a site in `/home/USER/public_html`, that is `/home/USER/zma-demo-data/zma-demo.sqlite`). The web server must be able to read it and write to `zma-demo-data/cache/`.
+- The free countries, operations (imports/exports) and month come from the database itself, so new data unlocks itself. The data table shows only the platform's columns that a country's files actually have.
+- Visitors see summaries and rankings for a whole search, but can page through only the first 1,000 rows (`MAX_ROWS` in `api.php`), at most 100 at a time, and each IP is limited to 150 requests per 5 minutes. Downloads and exports show a Global Plan message.
+
+### Building the database
+
+```
+php tools/import.php <folder of .xlsx files> zma-demo.sqlite --month=2026-01
+```
+
+Files are recognised by name: the country (SRI LANKA, BANGLADESH, PHILIPPINES, MEXICO, USA) and IMP or EXP, e.g. `ALL IMP BANGLADESH JAN 2026.xlsx`. Each country's columns are mapped to the platform's in `$MAPPERS` in `tools/import.php`; a new country needs a mapper there. Contact details (emails, phone numbers, street addresses) are never imported. Sri Lankan values come in several currencies and are converted to USD at approximate rates (`FX` in the same file).
+
+Upload the result to `zma-demo-data/zma-demo.sqlite` on the server, then run `php demo/api.php warm` from the website folder once, so the first visitor to each country doesn't wait for its totals to be worked out.
