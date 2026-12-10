@@ -5,7 +5,7 @@
 
   var D = window.ZMA_DATA;
   var app = document.getElementById('app');
-  var SAVED_KEY = 'zma-demo-saved-v1';
+  var SAVED_KEY = 'zma-demo-saved-v2';
   var PLAN_URL = '../index.html#pricing';
 
   // ---------------------------------------------------------------- helpers
@@ -26,7 +26,13 @@
   function num(n) { return Number(n).toLocaleString('de-DE'); }
   function monthLabel(v) { if (!v) return ''; var p = v.split('-'); return p[1] + '/' + p[0]; }
   function ym(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
-  function latestMonth() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 3); return ym(d); }
+  // The demo covers exactly one month (set in sample-data.js).
+  function latestMonth() { return D.demo.month; }
+  function monthName(v) {
+    var p = v.split('-');
+    return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  }
+  var LOCK_TAG = ' · Global Plan';
   function store(get, value) {
     try {
       if (get) return JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
@@ -68,11 +74,11 @@
     var list = store(true);
     if (list) return list;
     var m = latestMonth();
-    list = [
-      { country: 'Vietnam', operation: 'Imports', start: m, end: m, criteria: 'HS Code', chips: ['84279000'], date: new Date().toISOString() },
-      { country: 'India', operation: 'Exports', start: m, end: m, criteria: 'HS Code', chips: ['63026000'], date: new Date().toISOString() },
-      { country: 'United States', operation: 'Imports', start: m, end: m, criteria: 'HS Code', chips: ['85414300'], date: new Date().toISOString() }
-    ];
+    var examples = ['84279000', '63026000', '85414300'];
+    // One example per free country, so every saved search works in the demo.
+    list = Object.keys(D.demo.countries).slice(0, 3).map(function (c, i) {
+      return { country: c, operation: D.demo.countries[c][0], start: m, end: m, criteria: 'HS Code', chips: [examples[i]], date: new Date().toISOString() };
+    });
     store(false, list);
     return list;
   }
@@ -126,11 +132,12 @@
     var hasAny = f.country || f.chips.length || state.result;
     return '<form class="card search" id="search-form" autocomplete="off" novalidate>' +
       '<div class="grid4">' +
-        '<div class="field"><label for="f-country">Country</label><select class="control" id="f-country">' + options(D.countries, f.country) + '</select></div>' +
-        '<div class="field"><label for="f-op">Operation</label><select class="control" id="f-op"' + (f.country ? '' : ' disabled') + '>' + options(['Imports', 'Exports'], f.operation) + '</select></div>' +
-        '<div class="field"><label for="f-start">Start</label><input class="control" type="month" id="f-start" value="' + esc(f.start) + '" max="' + latestMonth() + '"></div>' +
-        '<div class="field"><label for="f-end">End</label><input class="control" type="month" id="f-end" value="' + esc(f.end) + '" max="' + latestMonth() + '"></div>' +
+        '<div class="field"><label for="f-country">Country</label><select class="control" id="f-country">' + countryOptions(f.country) + '</select></div>' +
+        '<div class="field"><label for="f-op">Operation</label><select class="control" id="f-op"' + (f.country ? '' : ' disabled') + '>' + operationOptions(f.country, f.operation) + '</select></div>' +
+        '<div class="field"><label for="f-start">Start</label><input class="control" type="month" id="f-start" value="' + esc(f.start) + '" min="' + latestMonth() + '" max="' + latestMonth() + '" disabled></div>' +
+        '<div class="field"><label for="f-end">End</label><input class="control" type="month" id="f-end" value="' + esc(f.end) + '" min="' + latestMonth() + '" max="' + latestMonth() + '" disabled></div>' +
       '</div>' +
+      '<p class="demo-note">The demo covers ' + esc(monthName(latestMonth())) + ' for ' + esc(freeList()) + '. Other countries and months are on the <a href="' + PLAN_URL + '">Global Plan</a>.</p>' +
       (est ? '<div class="notice" role="note"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Estimated information based on data reported by partner countries<button type="button" id="notice-x" aria-label="Hide">' + ICON.x + '</button></div>' : '') +
       '<div class="row2">' +
         '<div class="field"><label for="f-crit">Criteria</label><select class="control" id="f-crit"' + (f.operation ? '' : ' disabled') + '>' + options(crits, f.criteria) + '</select></div>' +
@@ -144,6 +151,35 @@
     '</form>';
   }
 
+  // Free countries first, then everything else marked as Global Plan only.
+  function countryOptions(selected) {
+    var free = D.countries.filter(function (c) { return D.isUnlocked(c); });
+    var locked = D.countries.filter(function (c) { return !D.isUnlocked(c); });
+    function opt(c, isLocked) {
+      return '<option value="' + esc(c) + '"' + (c === selected ? ' selected' : '') + '>' + esc(c) + (isLocked ? LOCK_TAG : '') + '</option>';
+    }
+    return '<option value="">Select...</option>' +
+      '<optgroup label="Free in the demo">' + free.map(function (c) { return opt(c, false); }).join('') + '</optgroup>' +
+      '<optgroup label="Global Plan only">' + locked.map(function (c) { return opt(c, true); }).join('') + '</optgroup>';
+  }
+  function operationOptions(country, selected) {
+    return '<option value="">Select...</option>' + ['Imports', 'Exports'].map(function (op) {
+      var isLocked = country && !D.isUnlocked(country, op);
+      return '<option value="' + op + '"' + (op === selected ? ' selected' : '') + '>' + op + (isLocked ? LOCK_TAG : '') + '</option>';
+    }).join('');
+  }
+  function freeList() {
+    var c = Object.keys(D.demo.countries);
+    return c.length > 1 ? c.slice(0, -1).join(', ') + ' and ' + c[c.length - 1] : c[0] || 'no countries';
+  }
+  function lockedMessage(what) {
+    modal('Available on the Global Plan',
+      '<p><b>' + esc(what) + '</b> isn\'t included in the demo.</p>' +
+      '<p>The demo includes ' + esc(monthName(latestMonth())) + ' for ' + esc(freeList()) + '. The Global Plan covers all ' +
+      D.countries.length + ' countries, imports and exports, and every month available.</p>',
+      '<button class="btn" type="button" data-close>Not now</button><a class="btn btn-primary" href="' + PLAN_URL + '">See the Global Plan</a>');
+  }
+
   function placeholderFor(crit) {
     if (crit === 'HS Code' || !crit) return 'Search by Keyword or HS Code';
     return 'Search by ' + crit.toLowerCase().replace('hs code', 'HS code');
@@ -154,18 +190,30 @@
     var f = state.form;
     var form = document.getElementById('search-form');
     document.getElementById('f-country').addEventListener('change', function (e) {
-      f.country = e.target.value;
+      var picked = e.target.value;
+      if (picked && !D.isUnlocked(picked)) {
+        e.target.value = f.country;
+        lockedMessage(picked);
+        return;
+      }
+      f.country = picked;
       if (f.country) {
-        if (!f.operation) f.operation = 'Imports';
-        if (!f.start) f.start = latestMonth();
-        if (!f.end) f.end = latestMonth();
-        if (!f.criteria) f.criteria = 'HS Code';
+        if (!f.operation || !D.isUnlocked(f.country, f.operation)) f.operation = D.demo.countries[f.country][0];
+        f.start = latestMonth();
+        f.end = latestMonth();
+        if (!f.criteria || D.criteria[f.operation].indexOf(f.criteria) < 0) f.criteria = 'HS Code';
       }
       state.noticeClosed = false;
       state.error = '';
       renderSearch();
     });
     document.getElementById('f-op').addEventListener('change', function (e) {
+      if (e.target.value && !D.isUnlocked(f.country, e.target.value)) {
+        var op = e.target.value;
+        e.target.value = f.operation;
+        lockedMessage(f.country + ' ' + op.toLowerCase());
+        return;
+      }
       f.operation = e.target.value;
       if (D.criteria[f.operation] && D.criteria[f.operation].indexOf(f.criteria) < 0) { f.criteria = 'HS Code'; f.chips = []; }
       renderSearch();
@@ -219,6 +267,8 @@
   function runSearch() {
     var f = state.form;
     state.error = '';
+    if (f.country && f.operation && !D.isUnlocked(f.country, f.operation)) { lockedMessage(f.country + ' ' + f.operation.toLowerCase()); return; }
+    f.start = f.end = latestMonth();
     if (!f.country) state.error = 'Choose a country.';
     else if (!f.operation) state.error = 'Choose Imports or Exports.';
     else if (!f.start || !f.end) state.error = 'Choose a start and end month.';
@@ -278,7 +328,7 @@
       '</div><button class="btn btn-green" type="button" id="download-all"' + (r && r.records.length ? '' : ' disabled') + '>' + ICON.sheet + 'Download Data Results</button></div>';
     var body;
     if (!r) body = statsHtml(null) + '<div class="empty">' + ICON.find + 'Perform a search to obtain results</div>';
-    else if (!r.records.length) body = statsHtml(r) + '<div class="empty">' + ICON.find + 'No records match this search. Try another code, company or month.<br><small>Tip: in the demo, any HS code works, for example 84279000 or 6302.</small></div>';
+    else if (!r.records.length) body = statsHtml(r) + '<div class="empty">' + ICON.find + 'No records match this search. Try another code or company.<br><small>Tip: in the demo, any HS code works, for example 84279000 or 6302.</small></div>';
     else body = statsHtml(r) + (state.tab === 'ranking' ? rankingHtml(r) : dataHtml(r));
     return head + body;
   }
@@ -574,7 +624,8 @@
     var list = seedSaved(), t;
     if ((t = e.target.closest('[data-repeat]'))) {
       var x = list[+t.getAttribute('data-repeat')];
-      state.form = { country: x.country, operation: x.operation, start: x.start, end: x.end, criteria: x.criteria, chips: x.chips.slice() };
+      if (!D.isUnlocked(x.country, x.operation)) { lockedMessage(x.country + ' ' + x.operation.toLowerCase()); return; }
+      state.form = { country: x.country, operation: x.operation, start: latestMonth(), end: latestMonth(), criteria: x.criteria, chips: x.chips.slice() };
       state.result = null;
       location.hash = '#/';
       toast('Search parameters loaded. Press Search to run it.');

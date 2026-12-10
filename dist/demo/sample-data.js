@@ -17,6 +17,23 @@
     'Sri Lanka', 'Tanzania', 'Turkey', 'Uganda', 'Ukraine', 'United Arab Emirates', 'United Kingdom',
     'United Kingdom Stat', 'United States', 'Uruguay', 'Uzbekistan', 'Venezuela', 'Vietnam'];
 
+  // ---- WHAT THE DEMO GIVES AWAY FOR FREE
+  // One month, a handful of countries. Every other country shows as locked
+  // ("Global Plan"). When the real data arrives, set the month it covers and list
+  // the countries with the operations it has for each.
+  var DEMO = {
+    month: '2026-09',
+    countries: {
+      'Vietnam': ['Imports', 'Exports'],
+      'India': ['Imports', 'Exports'],
+      'United States': ['Imports', 'Exports']
+    }
+  };
+  function isUnlocked(country, operation) {
+    var ops = DEMO.countries[country];
+    return !!ops && (!operation || ops.indexOf(operation) >= 0);
+  }
+
   // Countries whose figures are estimated from partner-country reports.
   var ESTIMATED = ['India', 'Vietnam', 'Bangladesh', 'Nigeria', 'Saudi Arabia', 'United Arab Emirates', 'Malaysia'];
 
@@ -157,6 +174,10 @@
                criteria, chips: [strings] }
      returns: { records: [...], estimated: bool } */
   function search(p) {
+    // Locked countries, operations and months never return records, whatever the page asks for.
+    if (!isUnlocked(p.country, p.operation) || p.start !== DEMO.month || p.end !== DEMO.month) {
+      return { records: [], estimated: false, locked: true };
+    }
     var op = p.operation;
     var crit = p.criteria;
     var chips = p.chips || [];
@@ -243,6 +264,8 @@
     columns: COLUMNS,
     hsCodes: HS.map(function (h) { return [h[0], h[1]]; }),
     search: search,
+    demo: DEMO,
+    isUnlocked: isUnlocked,
     exampleCompanies: exampleCompanies
   };
 })();
