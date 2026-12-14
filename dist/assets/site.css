@@ -52,6 +52,8 @@ mark.fill { background: #ffe58a; color: #5a4300; padding: 0 4px; font-weight: 70
 .btn-dark:hover { background: var(--petrol); }
 .btn-line { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn-line:hover { background: var(--ink); color: var(--white); }
+.btn-demo { background: var(--sea); color: var(--white); border-color: var(--sea); }
+.btn-demo:hover { background: var(--petrol); border-color: var(--petrol); color: var(--white); }
 
 /* header */
 .top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.97); border-bottom: 1px solid transparent; transition: border-color .2s; }
@@ -354,6 +356,8 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 @media (max-width: 980px) {
   .nav a:not(.btn) { display: none; }
+  /* Keep the demo and contact buttons on phones; Log in stays reachable in the footer. */
+  .nav .btn-login { display: none; }
   .hero-grid, .buyers-grid, .pricing-grid, .panel-grid, .faq-grid, .contact-grid, .services-head, .tools-head, .how-head { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .hero-copy { padding-bottom: 8px; }
   .yard { max-width: 520px; }

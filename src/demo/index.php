@@ -68,6 +68,9 @@ function send_otp(array &$pending): bool {
         return false;
     }
     $pending['otp'] = hash('sha256', $otp . session_id());
+    // Local testing only: with the environment variable ZMA_DEMO_SHOW_CODE=1 the code is also shown
+    // on the page. Never set it on the live server.
+    if (getenv('ZMA_DEMO_SHOW_CODE') === '1') $pending['test_code'] = $otp;
     $pending['expires'] = time() + OTP_MINUTES * 60;
     $pending['sent_at'] = time();
     $pending['tries'] = 0;
@@ -253,6 +256,9 @@ if ($signedIn) {
   <div class="card gate">
     <h1>Check your email</h1>
     <p class="hint">We sent a 6-digit code to <b><?= h($pending['fields']['email']) ?></b>. Type it below to open the demo. It works for <?= OTP_MINUTES ?> minutes.</p>
+<?php if (getenv('ZMA_DEMO_SHOW_CODE') === '1' && !empty($pending['test_code'])): ?>
+    <p class="gate-ended">Test mode (this computer only): the code is <b><?= h($pending['test_code']) ?></b></p>
+<?php endif; ?>
 <?php if ($errors): ?>
     <div class="err" role="alert"><?= implode('<br>', array_map('h', array_unique($errors))) ?></div>
 <?php endif; ?>
