@@ -33,11 +33,12 @@ function smtp_send(array $cfg, string $subject, string $body, string $replyTo = 
         }
         return [(int) substr($text, 0, 3), trim($text)];
     };
-    $cmd = function (?string $line, int ...$expect) use ($s, $read): string {
+    $secret = false; // true while the login is being sent, so it never reaches the error log
+    $cmd = function (?string $line, int ...$expect) use ($s, $read, &$secret): string {
         if ($line !== null) fwrite($s, $line . "\r\n");
         [$code, $text] = $read();
         if (!in_array($code, $expect, true)) {
-            $shown = $line !== null && str_starts_with($line, 'AUTH') ? 'AUTH' : (string) $line;
+            $shown = $secret ? 'AUTH' : (string) $line;
             throw new RuntimeException("SMTP '$shown' got: $text");
         }
         return $text;
@@ -53,9 +54,11 @@ function smtp_send(array $cfg, string $subject, string $body, string $replyTo = 
         }
         $cmd("EHLO $helo", 250);
     }
+    $secret = true;
     $cmd('AUTH LOGIN', 334);
     $cmd(base64_encode($cfg['smtp_user']), 334);
     $cmd(base64_encode($cfg['smtp_pass']), 235);
+    $secret = false;
     $cmd("MAIL FROM:<$from>", 250);
     $cmd("RCPT TO:<$to>", 250, 251);
     $cmd('DATA', 354);
