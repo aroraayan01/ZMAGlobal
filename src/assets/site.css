@@ -55,6 +55,13 @@ mark.fill { background: #ffe58a; color: #5a4300; padding: 0 4px; font-weight: 70
 .btn-demo { background: var(--sea); color: var(--white); border-color: var(--sea); }
 .btn-demo:hover { background: var(--petrol); border-color: var(--petrol); color: var(--white); }
 
+.btn-wa svg { width: 18px; height: 18px; flex: none; color: #25d366; }
+
+/* floating WhatsApp button */
+.wa-float { position: fixed; left: 20px; bottom: 20px; z-index: 25; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); transition: background .15s; }
+.wa-float:hover { background: #1fb857; }
+.wa-float svg { width: 32px; height: 32px; }
+
 /* header */
 .top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.97); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .top.scrolled { border-bottom-color: var(--line); }
@@ -345,6 +352,12 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
   .drop { animation: none; }
 }
 
+@media (max-width: 1240px) {
+  /* Top bar: WhatsApp shrinks to its icon before the bar gets crowded. */
+  .nav .btn-wa { padding-left: 12px; padding-right: 12px; }
+  .nav .btn-wa span { display: none; }
+  .nav { gap: 22px; }
+}
 @media (max-width: 1100px) {
   .doc .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .toc { position: static; max-height: none; padding: 16px 22px; background: var(--mist); border-radius: 8px; }
@@ -383,13 +396,19 @@ a.card-line:hover { text-decoration: underline; text-underline-offset: 4px; }
   .wrap { padding: 0 16px; }
   .hero { padding-top: 44px; }
   .brand img { height: 38px; }
-  .nav { gap: 8px; }
+  .nav { gap: 6px; }
   .nav .btn-login { margin-right: 0; }
-  .nav .btn { padding: 9px 13px; font-size: 14px; }
+  .nav .btn { padding: 9px 10px; font-size: 13.5px; white-space: nowrap; }
+  .nav .btn-wa { padding: 8px; }
   .lede { font-size: 17.5px; }
   .hero-actions .btn { flex: 1 1 auto; }
   .out-big { font-size: 42px; }
   .calc-out, .form { padding: 22px 18px; }
   .foot-grid { grid-template-columns: minmax(0, 1fr); }
   .summary, .choice { padding: 18px; }
+}
+@media (max-width: 380px) {
+  .brand img { height: 30px; }
+  .nav .btn { padding: 8px 7px; font-size: 13px; }
+  .nav .btn-wa { padding: 6px; }
 }
